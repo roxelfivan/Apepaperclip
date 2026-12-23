@@ -39,7 +39,8 @@ Gemini can also appear as a first-class AI connection in Paperclip’s connectio
 
 - Get a key from MiniMax.
 - Save it under MiniMax in Settings, or set `MINIMAX_API_KEY`.
-- Optional endpoint if you do not use the default.
+- Optional endpoint if you do not use the default (`https://api.minimax.io/v1`).
+- Chat model picker: paste a **general API** model ID such as `MiniMax-M3` (OpenCode stores it as `minimax/MiniMax-M3`). You are not limited to the OpenRouter catalog.
 
 ## OpenRouter
 

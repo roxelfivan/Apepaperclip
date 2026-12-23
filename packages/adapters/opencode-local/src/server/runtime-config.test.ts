@@ -536,6 +536,48 @@ describe("prepareOpenCodeRuntimeConfig", () => {
     await prepared.cleanup();
   });
 
+  it("injects MiniMax general API as an OpenAI-compatible provider for custom model IDs", async () => {
+    const configHome = await makeConfigHome();
+    const prepared = await prepareOpenCodeRuntimeConfig({
+      env: {
+        XDG_CONFIG_HOME: configHome,
+        MINIMAX_API_KEY: "minimax-fixture-key",
+        MINIMAX_BASE_URL: "https://api.minimax.io/v1",
+      },
+      config: { model: "minimax/MiniMax-M3" },
+    });
+    cleanupPaths.add(prepared.env.XDG_CONFIG_HOME);
+    const config = JSON.parse(
+      await fs.readFile(path.join(prepared.env.XDG_CONFIG_HOME, "opencode", "opencode.json"), "utf8"),
+    ) as { provider: { minimax: { npm: string; options: { baseURL: string; apiKey: string }; models: Record<string, unknown> } } };
+    expect(config.provider.minimax.npm).toBe("@ai-sdk/openai-compatible");
+    expect(config.provider.minimax.options.baseURL).toBe("https://api.minimax.io/v1");
+    expect(config.provider.minimax.options.apiKey).toBe("minimax-fixture-key");
+    expect(config.provider.minimax.models["MiniMax-M3"]).toEqual({ name: "MiniMax-M3" });
+    expect(prepared.notes.some((note) => note.includes("MiniMax general API"))).toBe(true);
+    await prepared.cleanup();
+  });
+
+  it("does not clobber a non-OpenAI MiniMax provider from PAPERCLIP_OPENCODE_PROVIDERS", async () => {
+    const configHome = await makeConfigHome();
+    const prepared = await prepareOpenCodeRuntimeConfig({
+      env: {
+        XDG_CONFIG_HOME: configHome,
+        MINIMAX_API_KEY: "minimax-fixture-key",
+        PAPERCLIP_OPENCODE_PROVIDERS: JSON.stringify({
+          minimax: { npm: "@ai-sdk/anthropic", models: { "MiniMax-M2.5": {} } },
+        }),
+      },
+      config: { model: "minimax/MiniMax-M2.5" },
+    });
+    cleanupPaths.add(prepared.env.XDG_CONFIG_HOME);
+    const config = JSON.parse(
+      await fs.readFile(path.join(prepared.env.XDG_CONFIG_HOME, "opencode", "opencode.json"), "utf8"),
+    ) as { provider: { minimax: { npm: string } } };
+    expect(config.provider.minimax.npm).toBe("@ai-sdk/anthropic");
+    await prepared.cleanup();
+  });
+
   it("mirrors GEMINI_API_KEY into GOOGLE_GENERATIVE_AI_API_KEY when absent or blank", async () => {
     const configHome = await makeConfigHome();
     const prepared = await prepareOpenCodeRuntimeConfig({
