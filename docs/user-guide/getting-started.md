@@ -24,18 +24,13 @@ pnpm install
 pnpm dev
 ```
 
-Or on the Pi:
-
-```sh
-cd ~/Apepaperclip/docker
-docker compose -f docker-compose.orangepi.yml up -d --build
-```
+Or on the Pi: copy compose and `.env` to the repo root, then `docker compose up -d --build` from `~/Apepaperclip` (see [ORANGE_PI.md](../ORANGE_PI.md)).
 
 ## 1. Open the site
 
-On the same machine: `http://localhost:3100`.
+On the same machine: `http://localhost:3100` (laptop `pnpm dev`) or `http://127.0.0.1:3100` on the Pi.
 
-On a phone or another computer: the Tailscale hostname, port `3100`, for example `http://orangepi.tailXXXX.ts.net:3100`.
+On a phone or another computer: Tailscale **Serve**, for example `https://orangepi4pro.tailXXXX.ts.net:8446`. Direct MagicDNS `:3100` does not work when Tailscale is in userspace mode.
 
 ## 2. Create an account and claim the instance
 
@@ -54,7 +49,7 @@ If no BYOK secret exists yet, the app sends you to **Settings → API keys**.
 
 Keys are **instance secrets**. They are not stored only in the browser and they are not sent to paperclip.ing. Details: [API keys](api-keys.md).
 
-You can also put keys in `docker/.env` (`GEMINI_API_KEY`, `MINIMAX_API_KEY`, `OPENROUTER_API_KEY`) and restart compose.
+You can also put keys in repo-root `.env` (`GEMINI_API_KEY`, `MINIMAX_API_KEY`, `OPENROUTER_API_KEY`) and restart compose.
 
 ## 4. Hire an agent
 

@@ -20,7 +20,7 @@ Short version: the board and the keys live on **your** machine. This fork does n
 - Accounts and session cookies for this board.
 - Companies, agents, tasks, comments, chat.
 - BYOK secrets saved in Settings (instance secrets in Postgres).
-- Env keys in `docker/.env` on the host (file permissions are yours).
+- Env keys in repo-root `.env` on the host (`chmod 600`; file permissions are yours).
 
 Telemetry is off in this fork’s intended setup. Do not paste keys into chat.
 
@@ -41,7 +41,7 @@ See [API keys](api-keys.md).
 
 - **Tailscale only** is the intended exposure.
 - Funnel = public internet. Do not enable it unless that is explicit.
-- `PAPERCLIP_PUBLIC_URL` and `PAPERCLIP_ALLOWED_HOSTNAMES` must match the hostname you type, or login redirects break.
+- `PAPERCLIP_PUBLIC_URL` and `PAPERCLIP_ALLOWED_HOSTNAMES` must match the hostname you type (Serve `https://…:8446` on the Orange Pi path), or login redirects break.
 
 ## Backups
 

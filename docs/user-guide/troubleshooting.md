@@ -3,7 +3,7 @@
 ```
   Symptom
      |
-     +-- cannot open site     → Tailscale, port 3100, HOST=0.0.0.0
+     +-- cannot open site     → Tailscale Serve :8446, loopback :3100
      +-- bounce after login   → PUBLIC_URL / ALLOWED_HOSTNAMES
      +-- sent to API keys     → no BYOK secret yet (expected)
      +-- agent idle forever   → no key, wrong model, not invoked
@@ -15,9 +15,10 @@
 ## Phone cannot load the site
 
 - Tailscale connected on **both** the phone and the Pi.
-- Same tailnet; MagicDNS name matches compose.
+- Same tailnet; MagicDNS name matches `PAPERCLIP_PUBLIC_URL` / allowed hostnames.
 - From the Pi: `curl -sS http://127.0.0.1:3100/api/health`
-- Port `3100` published; `HOST` is `0.0.0.0` in Orange Pi compose.
+- Remote URL is Tailscale Serve `https://<pi>:8446`, not MagicDNS `:3100`.
+- `sudo tailscale serve status` shows HTTPS 8446 → `http://127.0.0.1:3100`.
 
 ## Redirect / host errors after login
 
@@ -33,7 +34,7 @@ Expected when **no** Gemini / MiniMax / OpenRouter secret exists (UI or env). Pa
 2. The agent’s **model id** matches that provider (OpenRouter: `openrouter/provider/model`).
 3. The issue is **todo** (or assigned), not parked in **backlog**.
 4. Click **Invoke** once.
-5. `docker compose -f docker-compose.orangepi.yml logs -f` while you invoke.
+5. From the repo root, `docker compose logs -f` while you invoke.
 
 ## Agent status is error
 
