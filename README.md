@@ -15,7 +15,7 @@ This is not a Vercel app. Agents need a 24/7 Node process and a database. Phones
 ```
   You (phone / laptop)
            |
-           |  Tailscale or localhost :3100
+           |  Tailscale Serve :8446 or localhost :3100
            v
   +---------------------------+         your keys
   |  Apepaperclip             |      Gemini / MiniMax
@@ -41,18 +41,11 @@ pnpm dev
 
 Open `http://localhost:3100`, then **Settings → API keys**. Paste a [Gemini](https://aistudio.google.com/api-keys), [MiniMax](https://platform.minimax.io/user-center/basic-information/interface-key), or [OpenRouter](https://openrouter.ai/keys) key. Hire an agent that uses that provider.
 
-Docker (same as the Orange Pi stack):
-
-```bash
-cd docker
-cp .env.example .env
-# set BETTER_AUTH_SECRET and PAPERCLIP_TOOL_ACTION_SIGNING_SECRET
-docker compose -f docker-compose.orangepi.yml up -d --build
-```
+Docker on an Orange Pi (userspace Tailscale): copy `docker/docker-compose.orangepi.yml` to repo-root `docker-compose.yml`, copy `docker/.env.example` to `.env`, then follow **[docs/ORANGE_PI.md](docs/ORANGE_PI.md)**. Remote access is Tailscale Serve on port **8446**, not MagicDNS `:3100`.
 
 ## Mobile
 
-The UI already has a mobile bottom bar and 44px touch targets. After the Orange Pi guide, open `http://<your-pi>.ts.net:3100` in the phone browser while Tailscale is connected.
+The UI already has a mobile bottom bar and 44px touch targets. After the Orange Pi guide, open `https://<your-pi>.ts.net:8446` in the phone browser while Tailscale is connected (never Funnel).
 
 ## Credits
 

@@ -35,6 +35,10 @@ jobs:
           grep -q 'MINIMAX_API_KEY' docker/docker-compose.orangepi.yml
           grep -q 'OPENROUTER_API_KEY' docker/docker-compose.orangepi.yml
           grep -q 'PAPERCLIP_TELEMETRY_DISABLED' docker/docker-compose.orangepi.yml
+          grep -q '127.0.0.1:${PAPERCLIP_PORT:-3100}:3100' docker/docker-compose.orangepi.yml
+          grep -q 'orangepi-net' docker/docker-compose.orangepi.yml
+          grep -q '8446' docker/.env.example
+          grep -q 'PAPERCLIP_DATA_DIR=./data/docker-paperclip' docker/.env.example
           python3 - <<'PY'
           from pathlib import Path
           try:

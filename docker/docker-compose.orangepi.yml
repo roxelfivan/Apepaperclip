@@ -1,8 +1,13 @@
 # Orange Pi + Tailscale (see docs/ORANGE_PI.md).
-# Same single-container stack as docker-compose.quickstart.yml: authenticated,
-# private exposure, HOST 0.0.0.0 so Tailscale peers can reach port 3100.
+# Verified on Orange Pi 4 Pro (ARM64): copy this file to the repo root as
+# docker-compose.yml, change build.context from ".." to ".", and copy
+# docker/.env.example to .env at the repo root.
 #
-#   cd docker && cp .env.example .env && docker compose -f docker-compose.orangepi.yml up -d --build
+# Port 3100 is loopback-only. Userspace Tailscale (no TUN) cannot publish
+# Tailnet-IP :3100. Remote access is Tailscale Serve on 8446, never Funnel.
+#
+# HOST stays 0.0.0.0 inside the container so other containers on a shared
+# Docker network can reach http://paperclip:3100.
 #
 services:
   paperclip:
@@ -12,7 +17,7 @@ services:
     pids_limit: 2048
     stop_grace_period: 90s
     ports:
-      - "${PAPERCLIP_PORT:-3100}:3100"
+      - "127.0.0.1:${PAPERCLIP_PORT:-3100}:3100"
     environment:
       HOST: "0.0.0.0"
       PAPERCLIP_HOME: "/paperclip"
@@ -31,4 +36,17 @@ services:
       BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set}"
       PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: "${PAPERCLIP_TOOL_ACTION_SIGNING_SECRET:-}"
     volumes:
-      - "${PAPERCLIP_DATA_DIR:-../data/docker-paperclip}:/paperclip"
+      - "${PAPERCLIP_DATA_DIR:-./data/docker-paperclip}:/paperclip"
+    # Optional: another container on this host (for example an agent) can
+    # reach Paperclip at http://paperclip:3100 after you create a shared
+    # network (`docker network create orangepi-net`), uncomment the two
+    # networks blocks below, and add this service name to
+    # PAPERCLIP_ALLOWED_HOSTNAMES (example: orangepi4pro.tailXXXX.ts.net,paperclip).
+    # Every container on that network then has a path to Paperclip; API
+    # auth/token is still required beyond /api/health.
+    # networks:
+    #   - orangepi-net
+
+# networks:
+#   orangepi-net:
+#     external: true

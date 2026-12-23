@@ -23,7 +23,7 @@ Apepaperclip is **bring your own key**. The board does not sell tokens. Agents c
 | `MINIMAX_API_KEY` | MiniMax |
 | `OPENROUTER_API_KEY` | OpenRouter |
 
-Example: `docker/.env` (see `docker/.env.example`). Restart compose after changing env.
+Example: repo-root `.env` copied from `docker/.env.example`. Restart compose after changing env. Keys saved in Settings live in the data directory. Backups of that directory contain keys. Use a dedicated provider key with a spend cap.
 
 UI-saved secrets and env vars both count as “a key exists.” First-run redirect to Settings happens when **none** of them are present.
 
