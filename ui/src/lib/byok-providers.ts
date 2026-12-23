@@ -1,0 +1,53 @@
+/** Providers Apepaperclip first-run Settings asks for, matching Apehealth. */
+export const BYOK_PROVIDERS = ["gemini", "minimax"] as const;
+
+export type ByokProvider = (typeof BYOK_PROVIDERS)[number];
+
+export type ByokProviderDefinition = {
+  id: ByokProvider;
+  label: string;
+  envKey: string;
+  endpoint: string;
+  model: string;
+  models: string[];
+  keyUrl: string;
+  keyUrlLabel: string;
+  /** Paperclip AI-connection provider when the key can be registered as an account. */
+  aiProvider: "google" | null;
+};
+
+export const BYOK_PROVIDER_DEFS: Record<ByokProvider, ByokProviderDefinition> = {
+  gemini: {
+    id: "gemini",
+    label: "Gemini",
+    envKey: "GEMINI_API_KEY",
+    endpoint: "https://generativelanguage.googleapis.com/v1beta",
+    model: "gemini-3.5-flash-lite",
+    models: ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-argon"],
+    keyUrl: "https://aistudio.google.com/api-keys",
+    keyUrlLabel: "aistudio.google.com",
+    aiProvider: "google",
+  },
+  minimax: {
+    id: "minimax",
+    label: "MiniMax",
+    envKey: "MINIMAX_API_KEY",
+    endpoint: "https://api.minimax.io/v1",
+    model: "MiniMax-M3",
+    models: ["MiniMax-M3", "MiniMax-M3.1-Flash", "MiniMax-M2.7"],
+    keyUrl: "https://platform.minimax.io/user-center/basic-information/interface-key",
+    keyUrlLabel: "platform.minimax.io",
+    aiProvider: null,
+  },
+};
+
+export function isByokProvider(value: unknown): value is ByokProvider {
+  return typeof value === "string" && (BYOK_PROVIDERS as readonly string[]).includes(value);
+}
+
+export function findByokSecret<T extends { key: string }>(
+  secrets: readonly T[],
+  envKey: string,
+): T | undefined {
+  return secrets.find((secret) => secret.key === envKey || secret.key.startsWith(`${envKey}.`));
+}
