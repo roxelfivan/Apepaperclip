@@ -28,6 +28,7 @@ permissions:
 
 jobs:
   lookup:
+    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -57,7 +58,7 @@ jobs:
 
   build:
     needs: lookup
-    if: needs.lookup.outputs.reused != 'true'
+    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && needs.lookup.outputs.reused != 'true'
     runs-on: macos-15
     timeout-minutes: 45
     outputs:
@@ -137,7 +138,7 @@ jobs:
     needs: [lookup, build]
     # A reused artifact already passed verify_linux_controller on master with
     # the exact same inputs digest (including this workflow and install script).
-    if: needs.lookup.outputs.reused != 'true'
+    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && needs.lookup.outputs.reused != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

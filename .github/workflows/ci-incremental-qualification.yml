@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   qualify_test_selection:
+    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -87,6 +88,7 @@ jobs:
           NODE
 
   qualify:
+    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

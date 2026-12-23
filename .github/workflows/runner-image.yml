@@ -74,7 +74,7 @@ jobs:
     name: Resolve the Runner image identity
     # A fork's own pushes do not run this workflow. Pull requests and manual
     # runs are not affected.
-    if: (github.event_name != 'push' && github.event_name != 'schedule') || (github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064')
+    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

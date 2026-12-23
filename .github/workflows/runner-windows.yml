@@ -38,6 +38,7 @@ concurrency:
 jobs:
   rust:
     name: Runner Rust (Windows x64)
+    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064'
     runs-on: windows-2025
     timeout-minutes: 60
     permissions:

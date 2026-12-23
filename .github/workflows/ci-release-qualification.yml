@@ -34,6 +34,7 @@ concurrency:
 jobs:
   qualification:
     name: Runtime and merge-queue contract qualification
+    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

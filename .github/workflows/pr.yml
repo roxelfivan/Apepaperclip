@@ -1,19 +1,55 @@
 name: PR
-run-name: >-
-  ${{ contains(github.event.pull_request.labels.*.name, 'profile-ci') && (github.event.action != 'labeled' || github.event.label.name == 'profile-ci') && format('CI profile · PR #{0}', github.event.pull_request.number) || '' }}
 
+# Apepaperclip is a personal self-hosted fork. Do not call
+# paperclipai/paperclip's pr-trusted.yml: that workflow owns pnpm-lock.yaml
+# and fails any import that includes the lockfile.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened]
 
 permissions:
-  actions: read
   contents: read
-  pull-requests: read
+
+concurrency:
+  group: apepaperclip-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  ci:
-    if: github.event.action != 'labeled' || github.event.label.name == 'profile-ci' || github.event.label.name == 'full-ci'
-    # Master requires CODEOWNERS review for .github/**, including this workflow.
-    # The AWS runner group permits pr-trusted.yml@refs/heads/master.
-    uses: paperclipai/paperclip/.github/workflows/pr-trusted.yml@master
+  check:
+    name: BYOK and Orange Pi files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Confirm self-host and BYOK files
+        run: |
+          set -euo pipefail
+          test -f ui/src/lib/byok-providers.ts
+          test -f ui/src/pages/ByokSettings.tsx
+          test -f docs/ORANGE_PI.md
+          test -f docker/docker-compose.orangepi.yml
+          test -f docker/.env.example
+          grep -q 'GEMINI_API_KEY' docker/docker-compose.orangepi.yml
+          grep -q 'MINIMAX_API_KEY' docker/docker-compose.orangepi.yml
+          grep -q 'PAPERCLIP_TELEMETRY_DISABLED' docker/docker-compose.orangepi.yml
+          python3 - <<'PY'
+          from pathlib import Path
+          try:
+              import yaml
+          except ImportError:
+              yaml = None
+          for name in (
+              "docker/docker-compose.orangepi.yml",
+              "docker/docker-compose.quickstart.yml",
+          ):
+              text = Path(name).read_text()
+              if yaml is not None:
+                  yaml.safe_load(text)
+              else:
+                  assert "services:" in text
+          providers = Path("ui/src/lib/byok-providers.ts").read_text()
+          assert "gemini" in providers and "minimax" in providers
+          print("ok")
+          PY

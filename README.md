@@ -8,6 +8,8 @@ Self-hosted [Paperclip](https://github.com/paperclipai/paperclip) for a personal
 
 This is not a Vercel app. Agents need a 24/7 Node process and a database. Phones use the same website over Tailscale.
 
+GitHub Actions on this fork only checks BYOK and Orange Pi files. Paperclip’s lockfile-owned CI stays on `paperclipai/paperclip`.
+
 ## First run (local)
 
 ```bash
