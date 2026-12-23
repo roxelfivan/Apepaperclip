@@ -26,6 +26,7 @@ import { PluginAppShellOverlays } from "./components/PluginAppShellOverlays";
 import { healthApi } from "./api/health";
 import { CloudAccessGate } from "./components/CloudAccessGate";
 import { ConnectionStatusBanner } from "./components/ConnectionStatusBanner";
+import { ByokMissingKeyBanner } from "./components/ByokMissingKeyBanner";
 import { resolveShellSelectionLoaded, ShellConfigurationGate } from "./components/ShellConfigurationGate";
 import { PaperclipLoading } from "./components/AnimatedPaperclipIcon";
 import { QueryErrorState } from "./components/QueryView";
@@ -967,6 +968,7 @@ export function App() {
   return (
     <AnnouncementVisitProvider userId={userId}>
       <ConnectionStatusBanner />
+      <ByokMissingKeyBanner />
       <TranscriptEntryFocusProvider pathname={pathname}>
         <Suspense fallback={<PaperclipLoading />}><Routes>{routeTree}</Routes></Suspense>
       </TranscriptEntryFocusProvider>

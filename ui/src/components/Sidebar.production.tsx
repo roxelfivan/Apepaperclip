@@ -22,6 +22,8 @@ import {
   LayoutGrid,
   Compass,
   Database,
+  Users,
+  MessageCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -47,8 +49,8 @@ export function Sidebar() {
   const { openNewIssue } = useDialogActions();
   // Every labeled section is collapsible (session-scoped, default open) —
   // one policy across static nav groups and the data-driven sections.
-  const [workOpen, setWorkOpen] = useState(true);
-  const [companyOpen, setCompanyOpen] = useState(true);
+  const [workOpen, setWorkOpen] = useState(false);
+  const [companyOpen, setCompanyOpen] = useState(false);
   const { selectedCompanyId, selectedCompany } = useCompany();
   const inboxBadge = useInboxBadge(selectedCompanyId);
   const { data: experimentalSettings } = useQuery({
@@ -136,21 +138,10 @@ export function Sidebar() {
             <span className="truncate">New Task</span>
           </button>
           <SidebarNavItem to="/search" label="Search" icon={Search} />
-          {responsibilitiesHome ? (
-            <>
-              <SidebarNavItem to="/responsibilities" label="Dashboard" icon={Compass} />
-              {tasksItem}
-            </>
-          ) : dashboardItem}
-          <SidebarNavItem
-            to="/inbox"
-            label="Inbox"
-            icon={Inbox}
-            badge={inboxBadge.inbox}
-            badgeLabel="unread"
-            badgeTone={inboxBadge.failedRuns > 0 ? "danger" : "default"}
-            alert={inboxBadge.failedRuns > 0}
-          />
+          {tasksItem}
+          <SidebarNavItem to="/agents" label="Agents" icon={Users} />
+          <SidebarNavItem to="/chats" label="Chat" icon={MessageCircle} />
+          <SidebarNavItem to="/company/settings" label="Settings" icon={Settings} />
           {showDecisions ? (
             <SidebarNavItem
               to="/decisions"
@@ -169,7 +160,20 @@ export function Sidebar() {
         </div>
 
         <SidebarSection label="Work" collapsible={{ open: workOpen, onOpenChange: setWorkOpen }}>
-          {responsibilitiesHome ? null : tasksItem}
+          {responsibilitiesHome ? (
+            <SidebarNavItem to="/responsibilities" label="Dashboard" icon={Compass} />
+          ) : (
+            dashboardItem
+          )}
+          <SidebarNavItem
+            to="/inbox"
+            label="Inbox"
+            icon={Inbox}
+            badge={inboxBadge.inbox}
+            badgeLabel="unread"
+            badgeTone={inboxBadge.failedRuns > 0 ? "danger" : "default"}
+            alert={inboxBadge.failedRuns > 0}
+          />
           <SidebarNavItem to="/routines" label="Routines" icon={Repeat} />
           {showGoalsLink ? (
             <SidebarNavItem to="/goals" label="Goals" icon={Target} />

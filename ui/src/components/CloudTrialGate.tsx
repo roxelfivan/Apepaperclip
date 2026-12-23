@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useCompany } from "@/context/CompanyContext";
+import { useCloudInstanceStatus } from "@/hooks/useCloudInstance";
 import { useCloudTrialStatus } from "@/hooks/useCloudTrialStatus";
 import {
   subscribeCloudTrialConnectModal,
@@ -20,6 +21,7 @@ const CloudTrialExhaustedModal = lazy(() =>
  */
 export function CloudTrialGate() {
   const { selectedCompanyId } = useCompany();
+  const { cloud, isReady } = useCloudInstanceStatus();
   // Dismissible modal: users may close it, leaving LLM actions blocked until
   // they connect a model provider. Clicking "Connect a model" or triggering a
   // new gate condition (e.g., creating another held task) re-opens it.
@@ -72,7 +74,7 @@ export function CloudTrialGate() {
     Boolean(modalStatus) &&
     (modalOpen || holdingMigrationSuccess);
 
-  if (!selectedCompanyId || !modalStatus || !shouldShowModal) {
+  if ((isReady && !cloud) || !selectedCompanyId || !modalStatus || !shouldShowModal) {
     return null;
   }
 

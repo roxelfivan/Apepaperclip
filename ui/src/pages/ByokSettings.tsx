@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
+import { Link } from "@/lib/router";
 import { useCompany } from "../context/CompanyContext";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
 import { useToastActions } from "../context/ToastContext";
@@ -22,11 +23,23 @@ export function ByokSettings() {
   const { pushToast } = useToastActions();
   const queryClient = useQueryClient();
   const [provider, setProvider] = useState<ByokProvider>("gemini");
-  const [apiKey, setApiKey] = useState("");
-  const [endpoint, setEndpoint] = useState(BYOK_PROVIDER_DEFS.gemini.endpoint);
-  const [model, setModel] = useState(BYOK_PROVIDER_DEFS.gemini.model);
+  const [drafts, setDrafts] = useState(() =>
+    Object.fromEntries(
+      BYOK_PROVIDERS.map((id) => [
+        id,
+        {
+          apiKey: "",
+          endpoint: BYOK_PROVIDER_DEFS[id].endpoint,
+          model: BYOK_PROVIDER_DEFS[id].model,
+        },
+      ]),
+    ) as Record<ByokProvider, { apiKey: string; endpoint: string; model: string }>,
+  );
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showKey, setShowKey] = useState(false);
+  const apiKey = drafts[provider].apiKey;
+  const endpoint = drafts[provider].endpoint;
+  const model = drafts[provider].model;
 
   useEffect(() => {
     setBreadcrumbs([
@@ -94,7 +107,10 @@ export function ByokSettings() {
       }
     },
     onSuccess: async () => {
-      setApiKey("");
+      setDrafts((current) => ({
+        ...current,
+        [provider]: { ...current[provider], apiKey: "" },
+      }));
       pushToast({
         tone: "success",
         title: `${def.label} key saved`,
@@ -113,11 +129,14 @@ export function ByokSettings() {
 
   function selectProvider(next: ByokProvider) {
     setProvider(next);
-    const nextDef = BYOK_PROVIDER_DEFS[next];
-    setEndpoint(nextDef.endpoint);
-    setModel(nextDef.model);
-    setApiKey("");
     setShowKey(false);
+  }
+
+  function patchDraft(patch: Partial<{ apiKey: string; endpoint: string; model: string }>) {
+    setDrafts((current) => ({
+      ...current,
+      [provider]: { ...current[provider], ...patch },
+    }));
   }
 
   if (!selectedCompanyId) {
@@ -180,7 +199,7 @@ export function ByokSettings() {
               autoComplete="off"
               spellCheck={false}
               value={apiKey}
-              onChange={(event) => setApiKey(event.target.value)}
+              onChange={(event) => patchDraft({ apiKey: event.target.value })}
               placeholder={configured[provider] ? "Key is saved. Paste a new one to rotate." : "Paste your API key"}
             />
             <button
@@ -225,7 +244,7 @@ export function ByokSettings() {
                 id="byok-endpoint"
                 className="field min-h-12 w-full rounded-xl border border-input bg-background px-3 py-2 text-base"
                 value={endpoint}
-                onChange={(event) => setEndpoint(event.target.value)}
+                onChange={(event) => patchDraft({ endpoint: event.target.value })}
               />
             </div>
             <div className="space-y-1">
@@ -236,7 +255,7 @@ export function ByokSettings() {
                 id="byok-model"
                 className="field min-h-12 w-full rounded-xl border border-input bg-background px-3 py-2 text-base"
                 value={model}
-                onChange={(event) => setModel(event.target.value)}
+                onChange={(event) => patchDraft({ model: event.target.value })}
                 list={`byok-models-${provider}`}
               />
               <datalist id={`byok-models-${provider}`}>
@@ -262,6 +281,19 @@ export function ByokSettings() {
           {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Save {def.label} key
         </Button>
+        {Object.values(configured).some(Boolean) ? (
+          <p className="text-sm text-muted-foreground">
+            Next:{" "}
+            <Link className="font-medium underline underline-offset-4" to="/agents/new">
+              hire one agent
+            </Link>{" "}
+            or{" "}
+            <Link className="font-medium underline underline-offset-4" to="/issues">
+              create a goal
+            </Link>
+            .
+          </p>
+        ) : null}
       </form>
     </div>
   );
