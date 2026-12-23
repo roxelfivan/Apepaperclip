@@ -2,11 +2,31 @@
 
 Self-hosted [Paperclip](https://github.com/paperclipai/paperclip) for a personal agent company. **No Paperclip Cloud bill.** You paste your own Gemini, MiniMax, or OpenRouter API key. The engine stays MIT-licensed Paperclip.
 
+**Using the app?** Start with the **[user guide](docs/user-guide/README.md)** (what you can do, first run, keys, agents, tasks, phone).
+
 - **Home server:** Docker on an Orange Pi 4 Pro, opened from your phone over Tailscale. Step-by-step: **[docs/ORANGE_PI.md](docs/ORANGE_PI.md)**
 - **Laptop:** Node 24.11+, pnpm, `pnpm install` then `pnpm dev` → `http://localhost:3100`
 - **UI:** Apehealth cream/gold tokens. Settings → **API keys** for bring-your-own keys. Telemetry is off in Docker by default.
 
 This is not a Vercel app. Agents need a 24/7 Node process and a database. Phones use the same website over Tailscale.
+
+## At a glance
+
+```
+  You (phone / laptop)
+           |
+           |  Tailscale or localhost :3100
+           v
+  +---------------------------+         your keys
+  |  Apepaperclip             |      Gemini / MiniMax
+  |  Tasks  Agents            |  --> OpenRouter
+  |  Chat   Settings          |
+  +---------------------------+
+           |
+           v
+      hired agents
+      (heartbeats)
+```
 
 GitHub Actions on this fork only checks BYOK and Orange Pi files. Paperclip’s lockfile-owned CI stays on `paperclipai/paperclip`.
 

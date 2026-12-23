@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 140" width="720" height="140" role="img" aria-labelledby="t d">
+  <title id="t">Task status cycle</title>
+  <desc id="d">backlog to todo to in progress to in review to done. Blocked can branch from in progress.</desc>
+  <rect width="720" height="140" fill="#F8F1E3"/>
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#3D2B1F">
+    <rect x="16" y="44" width="112" height="40" rx="8" fill="#FDF6E9" stroke="#C9A227"/>
+    <text x="72" y="68" text-anchor="middle">backlog</text>
+    <path d="M128 64 H148" stroke="#C9A227" stroke-width="2"/>
+    <rect x="148" y="44" width="96" height="40" rx="8" fill="#FDF6E9" stroke="#C9A227"/>
+    <text x="196" y="68" text-anchor="middle">todo</text>
+    <path d="M244 64 H264" stroke="#C9A227" stroke-width="2"/>
+    <rect x="264" y="44" width="128" height="40" rx="8" fill="#FDF6E9" stroke="#C9A227"/>
+    <text x="328" y="68" text-anchor="middle">in progress</text>
+    <path d="M392 64 H412" stroke="#C9A227" stroke-width="2"/>
+    <rect x="412" y="44" width="112" height="40" rx="8" fill="#FDF6E9" stroke="#C9A227"/>
+    <text x="468" y="68" text-anchor="middle">in review</text>
+    <path d="M524 64 H544" stroke="#C9A227" stroke-width="2"/>
+    <rect x="544" y="44" width="96" height="40" rx="8" fill="#FDF6E9" stroke="#C9A227"/>
+    <text x="592" y="68" text-anchor="middle">done</text>
+    <path d="M328 84 V104 H196 V84" fill="none" stroke="#C9A227" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="148" y="104" width="96" height="24" rx="6" fill="#FDF6E9" stroke="#C9A227"/>
+    <text x="196" y="120" text-anchor="middle" font-size="11">blocked</text>
+  </g>
+</svg>

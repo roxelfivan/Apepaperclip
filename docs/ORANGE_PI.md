@@ -2,6 +2,8 @@
 
 This is the path for a **home server**. The Paperclip engine (Node, Postgres, agents) runs in Docker on the Orange Pi. You open it from a **phone or laptop that is on the same Tailscale network**. There is no Vercel step: Vercel cannot reach Tailscale, and Paperclip is not a serverless app.
 
+Day-to-day use (keys, hire, tasks, phone UI): **[user guide](user-guide/README.md)**. This file is install only.
+
 The UI is already a mobile-responsive website (bottom nav, 44px touch targets). After this guide, Safari or Chrome on the phone loads the same URL as the desktop.
 
 ## What you need
@@ -13,7 +15,7 @@ The UI is already a mobile-responsive website (bottom nav, 44px touch targets). 
 | OS | 64-bit Debian or Ubuntu for the board (vendor image is fine). You need a shell as a user in the `docker` group. |
 | Network | Ethernet if you can. Wi‑Fi 6 works. The Pi must reach Docker Hub / GitHub to pull images. |
 | Tailscale | Account on [tailscale.com](https://tailscale.com). Install the **Tailscale app on the phone** too. |
-| LLM key | Gemini ([Google AI Studio](https://aistudio.google.com/api-keys)) and/or MiniMax ([platform.minimax.io](https://platform.minimax.io/user-center/basic-information/interface-key)). You pay the provider, not Apepaperclip. |
+| LLM key | Gemini ([Google AI Studio](https://aistudio.google.com/api-keys)), MiniMax ([platform.minimax.io](https://platform.minimax.io/user-center/basic-information/interface-key)), and/or OpenRouter ([openrouter.ai/keys](https://openrouter.ai/keys)). You pay the provider, not Apepaperclip. |
 
 Apepaperclip is a fork of [Paperclip](https://github.com/paperclipai/paperclip) (MIT). The Docker image is large (Node 24 + adapter CLIs). First build on the Pi can take a long time; a prebuilt `linux/arm64` image is faster if one is available.
 
