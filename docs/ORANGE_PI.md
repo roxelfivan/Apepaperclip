@@ -97,7 +97,7 @@ PAPERCLIP_PUBLIC_URL=http://orangepi.tailXXXX.ts.net:3100
 PAPERCLIP_ALLOWED_HOSTNAMES=orangepi.tailXXXX.ts.net
 ```
 
-Optional: paste `GEMINI_API_KEY` and/or `MINIMAX_API_KEY` here. You can also leave them empty and paste keys later in **Settings → API keys**.
+Optional: paste `GEMINI_API_KEY`, `MINIMAX_API_KEY`, and/or `OPENROUTER_API_KEY` here. You can also leave them empty and paste keys later in **Settings → API keys**.
 
 Leave `PAPERCLIP_TELEMETRY_DISABLED=1`.
 
@@ -138,7 +138,7 @@ If that fails, check: both devices online in `tailscale status`, port `3100` pub
 1. Connect the phone to Tailscale.
 2. Open `http://orangepi.tailXXXX.ts.net:3100` in the mobile browser.
 3. Create an account and **claim this instance** (first user becomes admin).
-4. Go to **Settings → API keys**. Choose Gemini or MiniMax, paste the key, save.
+4. Go to **Settings → API keys**. Choose Gemini, MiniMax, or OpenRouter, paste the key, save.
 5. Hire an agent that uses that provider and assign a task.
 
 The site is a normal webpage. Add it to the home screen if you want a full-screen icon; it is not a Vercel PWA.
@@ -181,6 +181,6 @@ Data lives in `data/docker-paperclip` (or `PAPERCLIP_DATA_DIR`). Back that direc
 | --- | --- |
 | Phone cannot load the site | Tailscale connected on **both** devices; same tailnet; `curl` health from the phone’s network via another machine. |
 | Redirect / host errors after login | `PAPERCLIP_PUBLIC_URL` and `PAPERCLIP_ALLOWED_HOSTNAMES` match the hostname in the address bar. |
-| Agents idle with no model | Settings → API keys, or `GEMINI_API_KEY` / `MINIMAX_API_KEY` in `docker/.env`, then `compose up -d` again. |
+| Agents idle with no model | Settings → API keys, or `GEMINI_API_KEY` / `MINIMAX_API_KEY` / `OPENROUTER_API_KEY` in `docker/.env`, then `compose up -d` again. |
 | Container OOM | Close extra agents; add swap or use 8 GB+ RAM. |
 | Lost data after recreate | The compose volume path was different; keep `PAPERCLIP_DATA_DIR` stable. |

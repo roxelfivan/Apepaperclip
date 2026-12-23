@@ -1,6 +1,6 @@
 # Apepaperclip
 
-Self-hosted [Paperclip](https://github.com/paperclipai/paperclip) for a personal agent company. **No Paperclip Cloud bill.** You paste your own Gemini or MiniMax API key. The engine stays MIT-licensed Paperclip.
+Self-hosted [Paperclip](https://github.com/paperclipai/paperclip) for a personal agent company. **No Paperclip Cloud bill.** You paste your own Gemini, MiniMax, or OpenRouter API key. The engine stays MIT-licensed Paperclip.
 
 - **Home server:** Docker on an Orange Pi 4 Pro, opened from your phone over Tailscale. Step-by-step: **[docs/ORANGE_PI.md](docs/ORANGE_PI.md)**
 - **Laptop:** Node 24.11+, pnpm, `pnpm install` then `pnpm dev` → `http://localhost:3100`
@@ -19,7 +19,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3100`, then **Settings → API keys**. Paste a [Gemini](https://aistudio.google.com/api-keys) or [MiniMax](https://platform.minimax.io/user-center/basic-information/interface-key) key. Hire an agent that uses that provider.
+Open `http://localhost:3100`, then **Settings → API keys**. Paste a [Gemini](https://aistudio.google.com/api-keys), [MiniMax](https://platform.minimax.io/user-center/basic-information/interface-key), or [OpenRouter](https://openrouter.ai/keys) key. Hire an agent that uses that provider.
 
 Docker (same as the Orange Pi stack):
 
