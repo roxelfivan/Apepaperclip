@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+  <title id="t">Primary navigation</title>
+  <desc id="d">Sidebar on desktop: Tasks, Agents, Chat, Settings. Phone uses a four-item bar at the bottom.</desc>
+  <rect width="720" height="220" fill="#F8F1E3"/>
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="24" y="24" width="360" height="172" rx="10" fill="#FDF6E9" stroke="#C9A227" stroke-width="2"/>
+    <text x="44" y="52" font-size="13" font-weight="700" fill="#3D2B1F">Desktop</text>
+    <rect x="44" y="68" width="100" height="108" rx="6" fill="#F8F1E3" stroke="#C9A227"/>
+    <text x="94" y="90" text-anchor="middle" font-size="11" fill="#6B5344">Tasks</text>
+    <text x="94" y="110" text-anchor="middle" font-size="11" fill="#6B5344">Agents</text>
+    <text x="94" y="130" text-anchor="middle" font-size="11" fill="#6B5344">Chat</text>
+    <text x="94" y="150" text-anchor="middle" font-size="11" fill="#6B5344">Settings</text>
+    <rect x="156" y="68" width="204" height="108" rx="6" fill="#F8F1E3" stroke="#E8D9B8"/>
+    <text x="258" y="126" text-anchor="middle" font-size="12" fill="#8A6A4A">main pane</text>
+    <rect x="408" y="24" width="288" height="172" rx="10" fill="#FDF6E9" stroke="#C9A227" stroke-width="2"/>
+    <text x="428" y="52" font-size="13" font-weight="700" fill="#3D2B1F">Phone</text>
+    <rect x="428" y="68" width="248" height="72" rx="6" fill="#F8F1E3" stroke="#E8D9B8"/>
+    <text x="552" y="108" text-anchor="middle" font-size="12" fill="#8A6A4A">main pane</text>
+    <rect x="428" y="148" width="248" height="28" rx="6" fill="#F8F1E3" stroke="#C9A227"/>
+    <text x="552" y="167" text-anchor="middle" font-size="10" fill="#3D2B1F">Tasks  ·  Agents  ·  Chat  ·  Settings</text>
+  </g>
+</svg>

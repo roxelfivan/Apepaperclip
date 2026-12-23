@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+  <title id="t">Where API keys live</title>
+  <desc id="d">You paste a key in Settings. Apepaperclip stores it as an instance secret on the Pi. Agents use it. It does not go to paperclip.ing.</desc>
+  <rect width="720" height="200" fill="#F8F1E3"/>
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="24" y="56" width="150" height="88" rx="10" fill="#FDF6E9" stroke="#C9A227" stroke-width="2"/>
+    <text x="99" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#3D2B1F">You paste key</text>
+    <text x="99" y="116" text-anchor="middle" font-size="12" fill="#6B5344">Settings</text>
+    <path d="M174 100 H214" stroke="#C9A227" stroke-width="2.5" marker-end="url(#a)"/>
+    <rect x="222" y="56" width="176" height="88" rx="10" fill="#FDF6E9" stroke="#C9A227" stroke-width="2"/>
+    <text x="310" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#3D2B1F">Instance secret</text>
+    <text x="310" y="116" text-anchor="middle" font-size="12" fill="#6B5344">Postgres on the Pi</text>
+    <path d="M398 100 H438" stroke="#C9A227" stroke-width="2.5" marker-end="url(#a)"/>
+    <rect x="446" y="56" width="150" height="88" rx="10" fill="#FDF6E9" stroke="#C9A227" stroke-width="2"/>
+    <text x="521" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#3D2B1F">Agent uses it</text>
+    <text x="521" y="116" text-anchor="middle" font-size="12" fill="#6B5344">on heartbeat</text>
+    <text x="360" y="176" text-anchor="middle" font-size="12" fill="#8A6A4A">Not sent to paperclip.ing · not stored in the browser</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#C9A227"/>
+    </marker>
+  </defs>
+</svg>
