@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BYOK_PROVIDER_DEFS, findByokSecret, isByokProvider } from "./byok-providers";
+import { BYOK_PROVIDER_DEFS, findByokSecret, hasAnyByokSecret, isByokProvider } from "./byok-providers";
 
 describe("byok-providers", () => {
   it("names Gemini, MiniMax, and OpenRouter env keys the adapters already read", () => {
@@ -25,5 +25,11 @@ describe("byok-providers", () => {
     expect(findByokSecret(secrets, "GEMINI_API_KEY")?.key).toBe("GEMINI_API_KEY.setup.abc");
     expect(findByokSecret([{ key: "GEMINI_API_KEY" }], "GEMINI_API_KEY")?.key).toBe("GEMINI_API_KEY");
     expect(findByokSecret(secrets, "MINIMAX_API_KEY")).toBeUndefined();
+  });
+
+  it("detects any first-run provider secret", () => {
+    expect(hasAnyByokSecret([])).toBe(false);
+    expect(hasAnyByokSecret([{ key: "OPENAI_API_KEY" }])).toBe(false);
+    expect(hasAnyByokSecret([{ key: "OPENROUTER_API_KEY.setup.x" }])).toBe(true);
   });
 });

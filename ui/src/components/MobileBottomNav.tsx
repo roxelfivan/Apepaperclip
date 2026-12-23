@@ -10,6 +10,7 @@ import {
   Users,
   MessageCircle,
   Inbox,
+  Settings,
 } from "lucide-react";
 import { useCompany } from "../context/CompanyContext";
 import { useDialogActions } from "../context/DialogContext";
@@ -81,33 +82,11 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
       { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck },
       { type: "link", to: "/decisions", label: "Inbox", icon: Inbox, badge: attentionCount },
       { type: "action", label: "New task", icon: SquarePen, onClick: () => openNewIssue() },
-    ] : !agentChatEnabled && !combinedInboxTasksEnabled ? [
-      { type: "link", to: homePath, label: "Home", icon: House },
-      { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck },
-      { type: "action", label: "New Task", icon: SquarePen, onClick: () => openNewIssue() },
-      { type: "link", to: "/agents/all", label: "Agents", icon: Users },
-      {
-        type: "link",
-        to: "/inbox",
-        label: "Inbox",
-        icon: Inbox,
-        badge: inboxBadge.inbox,
-      },
     ] : [
-      { type: "link", to: homePath, label: "Home", icon: House },
+      { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck, badge: combinedInboxTasksEnabled ? inboxBadge.inbox : undefined },
       ...(agentChatEnabled ? [chatTab(unreadChats)] : []),
-      { type: "action", label: "New Task", icon: SquarePen, onClick: () => openNewIssue() },
-      {
-        type: "link",
-        to: "/issues",
-        label: "Tasks",
-        icon: CircleCheck,
-        badge: combinedInboxTasksEnabled ? inboxBadge.inbox : undefined,
-      },
       { type: "link", to: "/agents/all", label: "Agents", icon: Users },
-      ...(!combinedInboxTasksEnabled
-        ? [{ type: "link", to: "/inbox", label: "Inbox", icon: Inbox, badge: inboxBadge.inbox } as MobileNavItem]
-        : []),
+      { type: "link", to: "/company/settings", label: "Settings", icon: Settings },
     ],
     [unreadChats, openNewIssue, inboxBadge.inbox, agentChatEnabled, combinedInboxTasksEnabled, coordinatorWorkspaceEnabled, attentionCount, homePath, responsibilitiesHome],
   );

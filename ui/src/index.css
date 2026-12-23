@@ -267,6 +267,7 @@
   --muted-foreground: #564c3f;
   --accent: #efe6d6;
   --accent-foreground: #1a1611;
+  --ok: #246338;
   --destructive: #b14228;
   --destructive-foreground: #fffdf8;
   --border: #d7ccba;
@@ -833,6 +834,7 @@
   --muted-foreground: #cbbca5;
   --accent: #2c261d;
   --accent-foreground: #f6edd9;
+  --ok: #86d396;
   --destructive: #f19778; /* Gallery feedback round 1: user preferred master's original dark destructive red over the preset's softer 0.704 0.191 22.216. */
   --destructive-foreground: oklch(0.985 0 0);
   --border: #43392d;

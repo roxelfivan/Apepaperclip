@@ -66,5 +66,6 @@ describe("ByokSettings", () => {
     expect(container.textContent).toMatch(/MiniMax/);
     expect(container.textContent).toMatch(/OpenRouter/);
     expect(container.textContent).toMatch(/saved/);
+    expect(container.textContent).toMatch(/hire one agent/);
   });
 });

@@ -67,3 +67,9 @@ export function findByokSecret<T extends { key: string }>(
 ): T | undefined {
   return secrets.find((secret) => secret.key === envKey || secret.key.startsWith(`${envKey}.`));
 }
+
+export function hasAnyByokSecret<T extends { key: string }>(secrets: readonly T[]): boolean {
+  return BYOK_PROVIDERS.some((id) => Boolean(findByokSecret(secrets, BYOK_PROVIDER_DEFS[id].envKey)));
+}
+
+export const BYOK_SETTINGS_PATH = "/company/settings/api-keys";

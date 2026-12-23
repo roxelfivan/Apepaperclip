@@ -78,8 +78,8 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
   const unreadChatCount = chatNavigation.chats.data?.filter(chat => chat.isUnreadForMe).length ?? 0;
   // Every labeled section is collapsible (session-scoped, default open) —
   // one policy across static nav groups and the data-driven sections.
-  const [workOpen, setWorkOpen] = useState(true);
-  const [organizationOpen, setOrganizationOpen] = useState(true);
+  const [workOpen, setWorkOpen] = useState(false);
+  const [organizationOpen, setOrganizationOpen] = useState(false);
   const { selectedCompanyId, selectedCompany } = useCompany();
   const { enabled: streamlinedUiEnabled } = useStreamlinedUiEnabled();
   const inboxBadge = useInboxBadge(selectedCompanyId);
@@ -107,7 +107,6 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
   const liveIssueIds = new Set(
     (liveRuns ?? []).flatMap((run) => run.issueId ? [run.issueId] : []),
   );
-  const chatRail = agentChatEnabled && streamlinedUiEnabled;
   // The merged Tasks page only exists in the streamlined shell, so the legacy
   // shell keeps its Inbox row even with the flag on.
   const combinedInboxTasks = streamlinedUiEnabled && experimentalSettings?.enableCombinedInboxTasks === true;
@@ -203,20 +202,10 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
             <span className="truncate">New Task</span>
           </button>
           <SidebarNavItem to="/search" label="Search" icon={Search} />
-          {responsibilitiesHome ? (
-            <>
-              <SidebarNavItem to="/responsibilities" label="Dashboard" icon={Compass} />
-              {agentChatEnabled ? chatItem : null}
-              {tasksItem}
-              {inboxItem}
-            </>
-          ) : (
-            <>
-              {dashboardItem}
-              {inboxItem}
-              {agentChatEnabled && !chatRail ? chatItem : null}
-            </>
-          )}
+          {tasksItem}
+          <SidebarNavItem to="/agents" label="Agents" icon={Users} />
+          {agentChatEnabled ? chatItem : null}
+          <SidebarNavItem to="/company/settings" label="Settings" icon={Settings} />
           {showDecisions ? (
             <SidebarNavItem
               to="/decisions"
@@ -235,15 +224,12 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
         </div>
 
         <SidebarSection label="Work" collapsible={{ open: workOpen, onOpenChange: setWorkOpen }}>
-          {/* Agent Chat: Chat leads the Work group as a single row — the
-              agents you talk to live in the Chat surface's own secondary rail
-              (ChatContextualSidebar), not in the primary nav. */}
-          {responsibilitiesHome ? null : (
-            <>
-              {chatRail ? chatItem : null}
-              {tasksItem}
-            </>
+          {responsibilitiesHome ? (
+            <SidebarNavItem to="/responsibilities" label="Dashboard" icon={Compass} />
+          ) : (
+            dashboardItem
           )}
+          {inboxItem}
           {streamlinedUiEnabled ? (
             <>
               <SidebarNavItem to="/projects" label="Projects" icon={FolderOpen} />
