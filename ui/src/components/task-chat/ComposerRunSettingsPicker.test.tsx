@@ -286,4 +286,46 @@ describe("ComposerRunSettingsPicker assignee harness labels", () => {
     expect(matchedNames.some((t) => t?.includes("Pending AG"))).toBe(true);
     expect(matchedNames).toHaveLength(2);
   });
+
+  it("lets an OpenRouter chat agent paste a MiniMax general API model ID", async () => {
+    const ceo = makeAgent("ceo", "CEO", "opencode_local", {
+      model: "openrouter/nvidia/nemotron-3.5-super-vl:free",
+    });
+    const onSettingsChange = vi.fn();
+    root = createRoot(container);
+    await act(async () => {
+      root!.render(
+        <QueryClientProvider client={client}>
+          <ComposerRunSettingsPicker
+            companyId="company-1"
+            assigneeValue="agent:ceo"
+            currentAssigneeValue="agent:ceo"
+            options={[{ id: "agent:ceo", label: "CEO" }]}
+            agents={new Map([["ceo", ceo]])}
+            settings={{ model: "openrouter/nvidia/nemotron-3.5-super-vl:free", effort: null, fast: false }}
+            onSettingsChange={onSettingsChange}
+            onAssigneeChange={vi.fn()}
+            modelOptionsOverride={[
+              { id: "openrouter/nvidia/nemotron-3.5-super-vl:free", label: "nvidia/nemotron-3.5-super-vl:free" },
+            ]}
+            initialOpen
+            initialView="models"
+            initialModelSearch="MiniMax-Custom-99"
+          />
+        </QueryClientProvider>,
+      );
+    });
+    const exact = Array.from(document.querySelectorAll("button")).find((button) =>
+      button.textContent?.includes("Use exact ID"),
+    );
+    expect(exact).toBeDefined();
+    expect(exact!.disabled).toBe(false);
+    expect(exact!.textContent).toContain("minimax/MiniMax-Custom-99");
+    await act(async () => {
+      exact!.click();
+    });
+    expect(onSettingsChange).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "minimax/MiniMax-Custom-99" }),
+    );
+  });
 });

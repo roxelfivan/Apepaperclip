@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Agent } from "@paperclipai/shared";
 import {
-  composerCatalogProvider, composerDefaultModel, composerEfforts, composerFastAvailable, mergeComposerRunSettings,
+  composerCatalogProvider, composerDefaultModel, composerEfforts, composerFastAvailable,
+  composerManualModelId, composerMiniMaxCatalog, mergeComposerRunSettings,
   readComposerRunSettings, supportsComposerModel,
 } from "./composer-run-settings";
 
@@ -70,6 +71,17 @@ describe("composer run settings", () => {
     expect(composerFastAvailable(agent("codex_local"), "custom-private-model")).toBe(false);
     expect(supportsComposerModel(agent("process"))).toBe(false);
     expect(composerCatalogProvider({ ...agent("opencode_local"), adapterConfig: { model: "openrouter/qwen/qwen3-coder-next" } })).toBe("openrouter");
+  });
+
+  it("accepts MiniMax general API IDs in chat even when the OpenRouter catalog is active", () => {
+    const openrouter = { ...agent("opencode_local"), adapterConfig: { model: "openrouter/nvidia/nemotron-3.5-super-vl:free" } };
+    expect(composerManualModelId("MiniMax-M3", openrouter)).toBe("minimax/MiniMax-M3");
+    expect(composerManualModelId("minimax/MiniMax-M3.1-Flash", openrouter)).toBe("minimax/MiniMax-M3.1-Flash");
+    expect(composerManualModelId("nvidia/nemotron-3.5-super-vl:free", openrouter)).toBeNull();
+    expect(composerManualModelId("openrouter/nvidia/nemotron-3.5-super-vl:free", openrouter))
+      .toBe("openrouter/nvidia/nemotron-3.5-super-vl:free");
+    expect(composerMiniMaxCatalog(openrouter).map((item) => item.id)).toContain("minimax/MiniMax-M3");
+    expect(composerManualModelId("MiniMax-M3", agent("hermes_local"))).toBe("MiniMax-M3");
   });
 
   it("preserves unrelated task overrides while changing or resetting run settings", () => {

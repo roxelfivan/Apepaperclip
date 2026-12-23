@@ -72,4 +72,24 @@ export function hasAnyByokSecret<T extends { key: string }>(secrets: readonly T[
   return BYOK_PROVIDERS.some((id) => Boolean(findByokSecret(secrets, BYOK_PROVIDER_DEFS[id].envKey)));
 }
 
+const MINIMAX_PROVIDER_PREFIX = "minimax/";
+
+/** MiniMax general (OpenAI-compatible) IDs, with or without the OpenCode provider prefix. */
+export function isMiniMaxGeneralModelId(value: string): boolean {
+  const id = value.trim();
+  if (!id || /\s/.test(id)) return false;
+  if (id.toLowerCase().startsWith(MINIMAX_PROVIDER_PREFIX)) {
+    return id.length > MINIMAX_PROVIDER_PREFIX.length && !id.endsWith("/");
+  }
+  return /^MiniMax(?:[-_./].*)?$/i.test(id);
+}
+
+export function miniMaxOpenCodeModelId(value: string): string {
+  const id = value.trim();
+  if (id.toLowerCase().startsWith(MINIMAX_PROVIDER_PREFIX)) {
+    return `minimax/${id.slice(id.indexOf("/") + 1)}`;
+  }
+  return `${MINIMAX_PROVIDER_PREFIX}${id}`;
+}
+
 export const BYOK_SETTINGS_PATH = "/company/settings/api-keys";

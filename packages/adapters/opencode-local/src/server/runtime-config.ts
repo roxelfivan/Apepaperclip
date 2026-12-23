@@ -95,6 +95,63 @@ function parseConfiguredModelRef(raw: unknown): { provider: string; model: strin
   return { provider: trimmed.slice(0, slash), model: trimmed.slice(slash + 1) };
 }
 
+const DEFAULT_MINIMAX_BASE_URL = "https://api.minimax.io/v1";
+const MINIMAX_GENERAL_API_MODELS = ["MiniMax-M3", "MiniMax-M3.1-Flash", "MiniMax-M2.7"] as const;
+
+/**
+ * MiniMax's general Chat Completions API is OpenAI-compatible. OpenCode's
+ * built-in MiniMax entry is coding-plan oriented and only lists a fixed set.
+ * When MINIMAX_API_KEY is present, expose that general API so chat can use
+ * pasted MiniMax model IDs (MiniMax-M3) instead of the OpenRouter catalog.
+ */
+function injectMiniMaxGeneralApiProvider(
+  nextProvider: Record<string, unknown>,
+  env: Record<string, string>,
+  configuredModel: { provider: string; model: string } | null,
+  notes: string[],
+): Record<string, unknown> {
+  const apiKey = env.MINIMAX_API_KEY?.trim() || process.env.MINIMAX_API_KEY?.trim();
+  if (!apiKey) return nextProvider;
+  const existing = isPlainObject(nextProvider.minimax)
+    ? { ...(nextProvider.minimax as Record<string, unknown>) }
+    : {};
+  if (typeof existing.npm === "string" && existing.npm !== "@ai-sdk/openai-compatible") {
+    return nextProvider;
+  }
+  const existingOptions = isPlainObject(existing.options) ? { ...existing.options } : {};
+  const existingModels = isPlainObject(existing.models) ? { ...existing.models } : {};
+  const models: Record<string, unknown> = { ...existingModels };
+  for (const modelId of MINIMAX_GENERAL_API_MODELS) {
+    if (!isPlainObject(models[modelId])) models[modelId] = { name: modelId };
+  }
+  if (configuredModel?.provider === "minimax" && !isPlainObject(models[configuredModel.model])) {
+    models[configuredModel.model] = { name: configuredModel.model };
+  }
+  const baseURL =
+    (typeof existingOptions.baseURL === "string" && existingOptions.baseURL.trim())
+    || env.MINIMAX_BASE_URL?.trim()
+    || process.env.MINIMAX_BASE_URL?.trim()
+    || DEFAULT_MINIMAX_BASE_URL;
+  notes.push("Injected MiniMax general API (OpenAI-compatible) for custom MiniMax model IDs.");
+  return {
+    ...nextProvider,
+    minimax: {
+      ...existing,
+      npm: "@ai-sdk/openai-compatible",
+      name: typeof existing.name === "string" ? existing.name : "MiniMax",
+      options: {
+        ...existingOptions,
+        baseURL,
+        apiKey: typeof existingOptions.apiKey === "string" && existingOptions.apiKey.length > 0
+          && !existingOptions.apiKey.includes("{env:")
+          ? existingOptions.apiKey
+          : apiKey,
+      },
+      models,
+    },
+  };
+}
+
 async function readJsonObject(filepath: string): Promise<Record<string, unknown>> {
   try {
     const raw = await fs.readFile(filepath, "utf8");
@@ -199,6 +256,7 @@ export async function prepareOpenCodeRuntimeConfig(input: {
   // the catalog already knows, and we never clobber an explicit definition from the
   // user config or PAPERCLIP_OPENCODE_PROVIDERS.
   const configuredModel = parseConfiguredModelRef(input.config.model);
+  nextProvider = injectMiniMaxGeneralApiProvider(nextProvider, aliasedEnv, configuredModel, notes);
   if (configuredModel) {
     const providerEntry = isPlainObject(nextProvider[configuredModel.provider])
       ? { ...(nextProvider[configuredModel.provider] as Record<string, unknown>) }

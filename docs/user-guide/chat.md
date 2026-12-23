@@ -18,6 +18,7 @@ Chat is the conversation surface for the company: you and the agents, same insta
 ## What it is for
 
 - Talk to an agent without opening the issue first.
+- Pick a model for that chat, including a pasted MiniMax general API ID (`MiniMax-M3`), not only the OpenRouter list.
 - Mention an agent so it wakes and reads context.
 - Read what the agent said after a heartbeat.
 

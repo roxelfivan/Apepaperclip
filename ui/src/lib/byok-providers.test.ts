@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { BYOK_PROVIDER_DEFS, findByokSecret, hasAnyByokSecret, isByokProvider } from "./byok-providers";
+import {
+  BYOK_PROVIDER_DEFS,
+  findByokSecret,
+  hasAnyByokSecret,
+  isByokProvider,
+  isMiniMaxGeneralModelId,
+  miniMaxOpenCodeModelId,
+} from "./byok-providers";
 
 describe("byok-providers", () => {
   it("names Gemini, MiniMax, and OpenRouter env keys the adapters already read", () => {
@@ -31,5 +38,14 @@ describe("byok-providers", () => {
     expect(hasAnyByokSecret([])).toBe(false);
     expect(hasAnyByokSecret([{ key: "OPENAI_API_KEY" }])).toBe(false);
     expect(hasAnyByokSecret([{ key: "OPENROUTER_API_KEY.setup.x" }])).toBe(true);
+  });
+
+  it("recognizes MiniMax general API model IDs and OpenCode provider form", () => {
+    expect(isMiniMaxGeneralModelId("MiniMax-M3")).toBe(true);
+    expect(isMiniMaxGeneralModelId("minimax/MiniMax-M3.1-Flash")).toBe(true);
+    expect(isMiniMaxGeneralModelId("nvidia/nemotron-3.5-super-vl:free")).toBe(false);
+    expect(isMiniMaxGeneralModelId("openrouter/minimax/minimax-m2.5")).toBe(false);
+    expect(miniMaxOpenCodeModelId("MiniMax-M3")).toBe("minimax/MiniMax-M3");
+    expect(miniMaxOpenCodeModelId("minimax/MiniMax-M2.7")).toBe("minimax/MiniMax-M2.7");
   });
 });

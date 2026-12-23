@@ -264,8 +264,9 @@ export function ByokSettings() {
                 ))}
               </datalist>
               <p className="text-sm text-muted-foreground">
-                Endpoint and model here are notes for hire-an-agent. The adapter still uses its own
-                agent config. Keys always go to {def.label}.
+                {provider === "minimax"
+                  ? "Chat can use MiniMax general API IDs (MiniMax-M3) even when the OpenRouter catalog is showing. Keys always go to MiniMax."
+                  : `Endpoint and model here are notes for hire-an-agent. The adapter still uses its own agent config. Keys always go to ${def.label}.`}
               </p>
             </div>
           </div>

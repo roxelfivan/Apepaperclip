@@ -4,6 +4,7 @@ import { PAPERCLIP_RUNNER_DEFAULT_ACPX_GROK_MODEL, resolvePaperclipRunnerModel }
 import { DEFAULT_GROK_LOCAL_MODEL, grokLocalReasoningEffortsForModel } from "@paperclipai/adapter-grok-local";
 import { DEFAULT_KIMI_LOCAL_MODEL, modelSupportsEffort, KIMI_SUPPORTED_EFFORTS } from "@paperclipai/adapter-kimi-local";
 import { aiConnectionBindingSchema, aiRuntimeConnectionBindingSchema, agentHarnessType, type Agent, type IssueAssigneeAdapterOverrides } from "@paperclipai/shared";
+import { BYOK_PROVIDER_DEFS, isMiniMaxGeneralModelId, miniMaxOpenCodeModelId } from "@/lib/byok-providers";
 
 export interface ComposerRunSettings {
   model: string | null;
@@ -60,6 +61,39 @@ export function composerCatalogProvider(agent: Agent | undefined): string | unde
   const configuredModel = agent.adapterConfig.model;
   return binding?.provider === "openrouter" || typeof configuredModel === "string" && configuredModel.startsWith("openrouter/")
     ? "openrouter" : undefined;
+}
+
+export function composerNeedsProviderPrefix(agent: Agent | undefined): boolean {
+  if (!agent) return false;
+  return ["opencode_local", "pi_local", "kimi_local"].includes(agent.adapterType)
+    || (agent.adapterType === "paperclip_runner" && composerCatalogProvider(agent) === "opencode");
+}
+
+/**
+ * Accept a pasted model ID for the chat composer. OpenRouter catalogs stay
+ * `openrouter/provider/model`, but MiniMax general API IDs (MiniMax-M3) are
+ * valid even when the agent's current catalog is OpenRouter.
+ */
+export function composerManualModelId(raw: string, agent: Agent | undefined): string | null {
+  const query = raw.trim();
+  if (!query || /\s/.test(query)) return null;
+  const needsProvider = composerNeedsProviderPrefix(agent);
+  if (isMiniMaxGeneralModelId(query)) {
+    return needsProvider ? miniMaxOpenCodeModelId(query) : query;
+  }
+  if (needsProvider && !/^[^/]+\/.+[^/]$/.test(query)) return null;
+  if (composerCatalogProvider(agent) === "openrouter" && !/^openrouter\/[^/]+\/.+[^/]$/.test(query)) {
+    return null;
+  }
+  return query;
+}
+
+export function composerMiniMaxCatalog(agent: Agent | undefined): Array<{ id: string; label: string; detail: string }> {
+  return BYOK_PROVIDER_DEFS.minimax.models.map((id) => ({
+    id: composerManualModelId(id, agent) ?? miniMaxOpenCodeModelId(id),
+    label: id.replace(/^minimax\//i, ""),
+    detail: "MiniMax",
+  }));
 }
 
 export function composerEfforts(agent: Agent | undefined, model: string, catalogIds: readonly string[]): readonly string[] {
