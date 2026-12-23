@@ -33,6 +33,7 @@ jobs:
           test -f docker/.env.example
           grep -q 'GEMINI_API_KEY' docker/docker-compose.orangepi.yml
           grep -q 'MINIMAX_API_KEY' docker/docker-compose.orangepi.yml
+          grep -q 'OPENROUTER_API_KEY' docker/docker-compose.orangepi.yml
           grep -q 'PAPERCLIP_TELEMETRY_DISABLED' docker/docker-compose.orangepi.yml
           python3 - <<'PY'
           from pathlib import Path
@@ -50,6 +51,6 @@ jobs:
               else:
                   assert "services:" in text
           providers = Path("ui/src/lib/byok-providers.ts").read_text()
-          assert "gemini" in providers and "minimax" in providers
+          assert "gemini" in providers and "minimax" in providers and "openrouter" in providers
           print("ok")
           PY

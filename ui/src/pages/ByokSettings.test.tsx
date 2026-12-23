@@ -50,7 +50,7 @@ describe("ByokSettings", () => {
     container.remove();
   });
 
-  it("offers Gemini and MiniMax and marks a saved Gemini key", async () => {
+  it("offers Gemini, MiniMax, and OpenRouter and marks a saved Gemini key", async () => {
     root = createRoot(container);
     await act(async () => {
       root!.render(
@@ -64,6 +64,7 @@ describe("ByokSettings", () => {
     });
     expect(container.textContent).toMatch(/Gemini/);
     expect(container.textContent).toMatch(/MiniMax/);
+    expect(container.textContent).toMatch(/OpenRouter/);
     expect(container.textContent).toMatch(/saved/);
   });
 });

@@ -1,5 +1,5 @@
-/** Providers Apepaperclip first-run Settings asks for, matching Apehealth. */
-export const BYOK_PROVIDERS = ["gemini", "minimax"] as const;
+/** Providers Apepaperclip first-run Settings asks for. */
+export const BYOK_PROVIDERS = ["gemini", "minimax", "openrouter"] as const;
 
 export type ByokProvider = (typeof BYOK_PROVIDERS)[number];
 
@@ -13,7 +13,7 @@ export type ByokProviderDefinition = {
   keyUrl: string;
   keyUrlLabel: string;
   /** Paperclip AI-connection provider when the key can be registered as an account. */
-  aiProvider: "google" | null;
+  aiProvider: "google" | "openrouter" | null;
 };
 
 export const BYOK_PROVIDER_DEFS: Record<ByokProvider, ByokProviderDefinition> = {
@@ -38,6 +38,22 @@ export const BYOK_PROVIDER_DEFS: Record<ByokProvider, ByokProviderDefinition> = 
     keyUrl: "https://platform.minimax.io/user-center/basic-information/interface-key",
     keyUrlLabel: "platform.minimax.io",
     aiProvider: null,
+  },
+  openrouter: {
+    id: "openrouter",
+    label: "OpenRouter",
+    envKey: "OPENROUTER_API_KEY",
+    endpoint: "https://openrouter.ai/api/v1",
+    model: "openrouter/anthropic/claude-sonnet-4.6",
+    models: [
+      "openrouter/anthropic/claude-sonnet-4.6",
+      "openrouter/google/gemini-3-flash-preview",
+      "openrouter/deepseek/deepseek-chat",
+      "openrouter/qwen/qwen3-coder",
+    ],
+    keyUrl: "https://openrouter.ai/keys",
+    keyUrlLabel: "openrouter.ai/keys",
+    aiProvider: "openrouter",
   },
 };
 

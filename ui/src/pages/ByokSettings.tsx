@@ -131,8 +131,8 @@ export function ByokSettings() {
         <div>
           <h1 className="text-lg font-semibold">Your API keys</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Apepaperclip does not bill for models. Paste a key from Gemini or MiniMax. It is stored
-            as a secret on this machine and sent only to that provider.
+            Apepaperclip does not bill for models. Paste a key from Gemini, MiniMax, or OpenRouter.
+            It is stored as a secret on this machine and sent only to that provider.
           </p>
         </div>
       </div>
