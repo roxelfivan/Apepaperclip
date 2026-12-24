@@ -53,11 +53,11 @@ You can also put keys in repo-root `.env` (`GEMINI_API_KEY`, `MINIMAX_API_KEY`, 
 
 ## 4. Hire an agent
 
-Open **Agents** → hire / create. Give it:
+Open **Agents** → hire / create. Give it a name and role (for example CEO).
 
-- A name and role (for example CEO).
-- An adapter (how it runs: process, HTTP, and so on).
-- A model that matches the key you saved (Gemini model, MiniMax model, or `openrouter/provider/model`).
+Hire **defaults** to **OpenCode** with **`minimax/MiniMax-M2.7`**. That uses **`MINIMAX_API_KEY` first**. OpenCode is the harness, not a second model. If MiniMax fails and you also saved **`OPENROUTER_API_KEY`**, the same agent retries OpenRouter Nemotron.
+
+You can still pick Codex, Claude, Gemini, or another adapter. Match the model to the key you saved.
 
 Until a key exists, hire and goal flows may send you back to API keys.
 

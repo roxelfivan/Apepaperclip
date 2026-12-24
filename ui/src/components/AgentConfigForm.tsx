@@ -2396,7 +2396,12 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
                   if (isCreate) {
                     // Reset all adapter-specific fields to defaults when switching adapter type
                     const { adapterType: _at, ...defaults } = defaultCreateValues;
-                    const nextValues: CreateConfigValues = { ...defaults, adapterType: t, runner: undefined };
+                    const nextValues: CreateConfigValues = {
+                      ...defaults,
+                      adapterType: t,
+                      runner: undefined,
+                      model: "",
+                    };
                     if (t === "codex_local") {
                       nextValues.dangerouslyBypassSandbox =
                         DEFAULT_CODEX_LOCAL_BYPASS_APPROVALS_AND_SANDBOX;

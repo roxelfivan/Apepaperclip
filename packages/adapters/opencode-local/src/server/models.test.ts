@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as serverUtils from "@paperclipai/adapter-utils/server-utils";
+import { MINIMAX_OPENCODE_PRIMARY_MODEL } from "@paperclipai/adapter-utils/minimax-opencode";
+import { DEFAULT_OPENCODE_LOCAL_MODEL } from "../index.js";
 import {
   discoverOpenCodeModels,
   ensureOpenCodeModelConfiguredAndAvailable,
@@ -9,6 +11,10 @@ import {
 } from "./models.js";
 
 describe("openCode models", () => {
+  it("defaults hire and fill-in to MiniMax via MINIMAX_API_KEY", () => {
+    expect(DEFAULT_OPENCODE_LOCAL_MODEL).toBe(MINIMAX_OPENCODE_PRIMARY_MODEL);
+  });
+
   afterEach(() => {
     delete process.env.PAPERCLIP_OPENCODE_COMMAND;
     delete process.env.OPENCODE_ALLOW_ALL_MODELS;
@@ -33,6 +39,7 @@ describe("openCode models", () => {
     expect(requireOpenCodeModelId("openai/gpt-5.2-codex")).toBe(
       "openai/gpt-5.2-codex",
     );
+    expect(requireOpenCodeModelId("minimax/MiniMax-M2.7")).toBe("minimax/MiniMax-M2.7");
   });
 
   it("rejects malformed provider/model ids before discovery", () => {

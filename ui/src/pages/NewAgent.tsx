@@ -16,28 +16,9 @@ import { useCloudHarnessPolicy } from "@/hooks/useCloudHarnessPolicy";
 import { useCloudInstance } from "@/hooks/useCloudInstance";
 import { pendingAgentSetupChoice } from "@/lib/agent-setup-choice";
 import { queryKeys } from "@/lib/queryKeys";
+import { resolveHireHarness } from "@/components/agent-config-defaults";
 import { useNavigate, useSearchParams } from "@/lib/router";
 import { agentUrl } from "@/lib/utils";
-
-const RUNNER_PROVIDER_TO_HARNESS: Record<string, string> = {
-  codex: "codex_local",
-  claude: "claude_local",
-  grok: "grok_local",
-  antigravity: "antigravity_runtime",
-  copilot: "copilot_runtime",
-  kimi: "kimi_runtime",
-  opencode: "opencode_local",
-  pi: "pi_local",
-  cursor_cloud: "cursor_cloud",
-  openai_dot: "openai_dot",
-};
-
-function resolveRequestedHarness(adapterType: string | null, runnerProvider: string | null): string {
-  if (adapterType === "paperclip_runner") {
-    return RUNNER_PROVIDER_TO_HARNESS[runnerProvider ?? "codex"] ?? "codex_local";
-  }
-  return adapterType ?? "";
-}
 
 export function NewAgent() {
   const { setBreadcrumbs } = useBreadcrumbs();
@@ -77,7 +58,7 @@ export function NewAgent() {
 
   const existingPendingChoice = pendingAgentSetupChoice(existingAgent);
   const existingHarness = existingPendingChoice
-    ? resolveRequestedHarness(existingPendingChoice.adapterType, existingPendingChoice.runnerProvider)
+    ? resolveHireHarness(existingPendingChoice.adapterType, existingPendingChoice.runnerProvider)
     : existingAgent && existingAgent.metadata?.setupAdapterPending !== true
       ? agentHarnessType(existingAgent.adapterType, existingAgent.adapterConfig)
       : "";
@@ -131,7 +112,7 @@ export function NewAgent() {
   }
 
   const initialAdapter =
-    existingHarness || resolveRequestedHarness(paramAdapterType, paramRunnerProvider);
+    existingHarness || resolveHireHarness(paramAdapterType, paramRunnerProvider);
   const initialName = existingAgent?.name ?? paramName;
   const initialStep: AgentBasicsStep =
     existingAgent && existingAgent.metadata?.setupAdapterPending === true && !existingPendingChoice
