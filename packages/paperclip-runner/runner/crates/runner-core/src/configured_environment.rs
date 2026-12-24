@@ -60,6 +60,7 @@ const RESERVED: &[&str] = &[
     "GROQ_API_KEY",
     "HOME",
     "KIMI_API_KEY",
+    "MINIMAX_API_KEY",
     "NODE_OPTIONS",
     "NODE_PATH",
     "OPENAI_API_KEY",

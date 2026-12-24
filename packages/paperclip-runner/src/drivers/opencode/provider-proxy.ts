@@ -99,6 +99,20 @@ export function resolveOpenCodeProviderRoute(
   providerEnvironment: NodeJS.ProcessEnv,
 ): OpenCodeProviderRoute | null {
   if (!modelProvider) return null;
+  if (modelProvider === "minimax") {
+    const key = (explicitEnvironment?.MINIMAX_API_KEY ?? providerEnvironment.MINIMAX_API_KEY)?.trim()
+      ?? "";
+    const baseUrl = (explicitEnvironment?.MINIMAX_BASE_URL ?? providerEnvironment.MINIMAX_BASE_URL)?.trim()
+      || "https://api.minimax.io/v1";
+    if (!key) return null;
+    return {
+      protocol: "openai_compatible_gateway",
+      baseUrl,
+      key,
+      localBasePath: "/v1",
+      overrideOpenAiCompatible: { name: "MiniMax" },
+    };
+  }
   if (modelProvider === "openrouter") {
     if (providerEnvironment.PAPERCLIP_OPENROUTER_PROXY_URL) {
       return {

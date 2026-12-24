@@ -60,6 +60,11 @@ import {
   startOpenCodeProviderProxy,
 } from "./provider-proxy.js";
 import { markOpenCodeConfigDependenciesInstalled } from "./config-dependencies.js";
+import {
+  isRetryableMiniMaxProviderFailure,
+  openRouterFallbackModelId,
+  resolveOpenCodeMiniMaxFallback,
+} from "./minimax-fallback.js";
 
 import {
   CODEX_SKILLLESS_BASE_INSTRUCTIONS,
@@ -621,7 +626,11 @@ class OpenCodeHarnessSession implements HarnessSession {
   readonly #workingRoots: readonly string[];
   readonly #harnessStateDirectory: string | undefined;
   readonly #runnerInstanceId: string;
-  readonly #model: string;
+  readonly #primaryModel: string;
+  #model: string;
+  #lastPrompt: string | null = null;
+  #didMiniMaxFallback = false;
+  readonly #openRouterApiKey: string | null;
   #taskEnvelope: CodexTaskEnvelope;
   readonly #completionTools: readonly string[];
   readonly #systemInstructions: string;
@@ -799,7 +808,9 @@ class OpenCodeHarnessSession implements HarnessSession {
     this.#workingRoots = workspaceRootsFor(input.workingDirectory);
     this.#harnessStateDirectory = input.harnessStateDirectory;
     this.#runnerInstanceId = input.runnerInstanceId;
+    this.#primaryModel = input.model;
     this.#model = input.model;
+    this.#openRouterApiKey = input.observabilityEnvironment?.OPENROUTER_API_KEY?.trim() || null;
     this.#conversationMode = input.conversationMode ?? "task";
     this.#taskEnvelope = input.taskEnvelope;
     this.#completionTools = input.completionTools;
@@ -975,12 +986,15 @@ class OpenCodeHarnessSession implements HarnessSession {
     // Keep the task envelope only on the initial task-mode wake. OpenCode
     // rebuilds system instructions from the latest user message, so system
     // instructions must still accompany every prompt (including recovery).
+    this.#model = this.#primaryModel;
+    this.#didMiniMaxFallback = false;
     const prompt = this.#sendFullContext
       ? JSON.stringify({
           task: this.#taskEnvelope,
           message: input.message.text,
         })
       : input.message.text;
+    this.#lastPrompt = prompt;
     this.#promptInFlight = true;
     try {
       if (this.#recoveredFromSnapshot && !this.#seededRecoveredMessageBoundary) {
@@ -2459,6 +2473,7 @@ class OpenCodeHarnessSession implements HarnessSession {
           text(record(properties.status).type) === "idle")) &&
       turnId
     ) {
+      if (this.#didMiniMaxFallback && this.#promptInFlight) return;
       if (this.#recoverEmptyResponse(turnId)) return;
       this.#liveness.clear(turnId);
       const interrupted = this.#interruptedTurnId === turnId;
@@ -2524,6 +2539,70 @@ class OpenCodeHarnessSession implements HarnessSession {
         text(providerError.message, text(providerErrorData.message, "OpenCode session failed.")),
         this.#runtime.sensitiveValues,
       ).slice(0, 4000);
+      const fallback = resolveOpenCodeMiniMaxFallback({
+        model: this.#model,
+        alreadyFellBack: this.#didMiniMaxFallback,
+        openRouterApiKey: this.#openRouterApiKey,
+      });
+      if (
+        fallback &&
+        this.#lastPrompt &&
+        !this.#closed &&
+        !this.#abort.signal.aborted &&
+        isRetryableMiniMaxProviderFailure(providerMessage)
+      ) {
+        this.#didMiniMaxFallback = true;
+        this.#model = fallback;
+        this.#emit(
+          "provider.notice.recorded",
+          {
+            schema: "paperclip.provider.notice.v1",
+            noticeId: `${turnId}:minimax-fallback`,
+            severity: "warning",
+            category: "session_error",
+            scope: "turn",
+            recoverable: true,
+            userActionable: false,
+            summary: `MiniMax failed; retrying with ${fallback}. ${providerMessage}`.slice(0, 4000),
+          },
+          { turnId, itemId: `${turnId}:minimax-fallback` },
+        );
+        this.#emit(
+          "item.completed",
+          {
+            kind: "model",
+            text: fallback,
+            model: { name: fallback, provider: "openrouter" },
+          },
+          { turnId, itemId: `${turnId}:model-fallback` },
+        );
+        this.#promptInFlight = true;
+        void this.#submitPrompt(this.#lastPrompt)
+          .catch((error) => {
+            if (this.#closed || this.#activeTurnId !== turnId) return;
+            this.#liveness.clear(turnId);
+            this.#settlePendingRuntimeRequestsForTurn(turnId);
+            this.#emit(
+              "turn.failed",
+              {
+                status: "failed",
+                error: {
+                  message: redact(String(error), this.#runtime.sensitiveValues).slice(0, 4000),
+                },
+              },
+              { turnId },
+            );
+            this.#terminalTurns.set(turnId, canonicalJson({ status: "failed" }));
+            this.#activeTurnId = null;
+          })
+          .finally(() => {
+            this.#promptInFlight = false;
+            if (this.#activeTurnId === turnId && !this.#closed) {
+              this.#liveness.arm();
+            }
+          });
+        return;
+      }
       this.#emit(
         "provider.notice.recorded",
         {
@@ -3418,6 +3497,7 @@ async function startRuntime(input: {
         authHeader,
         activeBridge.secret,
         providerEnvironment.OPENROUTER_API_KEY,
+        providerEnvironment.MINIMAX_API_KEY,
         providerEnvironment.PAPERCLIP_AI_PROVIDER_KEY,
         providerEnvironment.PAPERCLIP_OPENROUTER_PROXY_TOKEN,
         providerRoute?.key,
@@ -3441,6 +3521,11 @@ async function startRuntime(input: {
     }
     if (instructionRoot) externalDirectories[`${instructionRoot}/**`] = "allow";
 
+    const fallbackModel = resolveOpenCodeMiniMaxFallback({
+      model: input.options.model,
+      openRouterApiKey: providerEnvironment.OPENROUTER_API_KEY,
+    });
+    const fallbackModelId = fallbackModel ? openRouterFallbackModelId(fallbackModel) : null;
     const config = {
       $schema: "https://opencode.ai/config.json",
       model: input.options.model,
@@ -3479,6 +3564,22 @@ async function startRuntime(input: {
             },
           },
         },
+        ...(fallbackModelId
+          ? {
+              openrouter: {
+                options: { headers: OPENROUTER_ATTRIBUTION_HEADERS },
+                models: {
+                  [fallbackModelId]: {
+                    name: fallbackModelId,
+                    variants: {
+                      "paperclip-default": {},
+                      "paperclip-no-reasoning": { reasoning: { enabled: false } },
+                    },
+                  },
+                },
+              },
+            }
+          : {}),
       },
       tools: {
         question: true,
