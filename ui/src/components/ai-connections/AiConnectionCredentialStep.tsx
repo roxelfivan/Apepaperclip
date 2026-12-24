@@ -48,7 +48,7 @@ type Props = {
 
 /** Connections hosts the same provider step as agent setup, with its own save intent. */
 export function AiConnectionCredentialStep(props: Props) {
-  if (props.provider === "openrouter" || props.provider === "github") return <ApiKeyConnectionStep {...props} />;
+  if (props.provider === "openrouter" || props.provider === "github" || props.provider === "minimax") return <ApiKeyConnectionStep {...props} />;
   return <SubscriptionConnectionStep {...props} />;
 }
 
@@ -168,6 +168,7 @@ function ApiKeyConnectionStep({ providerDialog, connectPage, onOtherModels, adva
   const [apiKey, setApiKey] = useState("");
   const client = useQueryClient();
   const copilot = provider === "github";
+  const providerLabel = copilot ? "GitHub Copilot" : AI_CONNECTION_CAPABILITIES[provider].name;
   const envs = useQuery(companyEnvironmentsQuery(companyId, { enabled: copilot, refetchOnWindowFocus: true }));
   const settings = useQuery({ queryKey: queryKeys.instance.settings, queryFn: instanceSettingsApi.get, enabled: copilot });
   const environmentId = suppliedEnvironmentId ?? settings.data?.defaultEnvironmentId ?? resolveLocalDefaultEnvironmentId(envs.data);
@@ -179,12 +180,13 @@ function ApiKeyConnectionStep({ providerDialog, connectPage, onOtherModels, adva
     onSettled: () => setApiKey(""),
   });
   return <div className={providerDialog ? "w-full min-w-0 space-y-4" : "mx-auto w-full min-w-0 max-w-xl space-y-4"}>
-    {onOtherModels && <AccountProviderTiles source={{ id: provider, label: copilot ? "GitHub Copilot" : "OpenRouter", icon: <AppLogo name={copilot ? "GitHub Copilot" : "OpenRouter"} brandKey={provider} /> }} mode="api" onOtherModels={onOtherModels} />}
+    {onOtherModels && <AccountProviderTiles source={{ id: provider, label: providerLabel, icon: <AppLogo name={providerLabel} brandKey={provider} /> }} mode="api" onOtherModels={onOtherModels} />}
     {!hideName && <label className="block space-y-2 text-sm">Connection name<Input value={name} onChange={(event) => setName(event.target.value)} disabled={Boolean(connectionId)} /></label>}
     {save.error && <p role="alert" className="text-sm text-destructive">{describeError(save.error).body}</p>}
     {copilot && <p className="text-sm text-muted-foreground">Use a personal fine-grained token with Copilot Requests permission. <a className="underline" href="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli" target="_blank" rel="noreferrer">GitHub token instructions</a>. Verification discovers models automatically and sends no model prompt. Repository access uses a separate connection.</p>}
+    {provider === "minimax" && <p className="text-sm text-muted-foreground">Paste a MiniMax Token plan (pay-as-you-go) API key. OpenCode reads it as <code className="font-mono">MINIMAX_API_KEY</code>. Get a key from <a className="underline" href="https://platform.minimax.io/user-center/basic-information/interface-key" target="_blank" rel="noreferrer">platform.minimax.io</a>.</p>}
     {environmentError && <p role="alert" className="text-sm text-destructive">{environmentError}</p>}
-    <ProviderApiKeyCard providerName={copilot ? "GitHub Copilot" : provider === "google" ? "Antigravity" : "OpenRouter"} value={apiKey} onChange={setApiKey} onSubmit={() => { if (!preparing && !environmentError && name.trim() && apiKey.trim()) save.mutate(); }} disabled={disabled || save.isPending || preparing || Boolean(environmentError)} placeholder={copilot ? "github_pat_..." : "Enter API key here"} autoFocus />
+    <ProviderApiKeyCard providerName={providerLabel} value={apiKey} onChange={setApiKey} onSubmit={() => { if (!preparing && !environmentError && name.trim() && apiKey.trim()) save.mutate(); }} disabled={disabled || save.isPending || preparing || Boolean(environmentError)} placeholder={copilot ? "github_pat_..." : "Enter API key here"} autoFocus />
     {defaults}
     {advancedProviders}
     <div className="flex justify-between gap-2">{!onOtherModels && !connectPage && <Button variant="ghost" onClick={onCancel}>Cancel</Button>}<Button className="ml-auto" disabled={disabled || !name.trim() || !apiKey.trim() || save.isPending || preparing || Boolean(environmentError)} onClick={() => save.mutate()}>{save.isPending ? "Connecting…" : "Connect"}</Button></div>

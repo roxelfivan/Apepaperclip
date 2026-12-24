@@ -30,6 +30,15 @@ describe("validateAiApiKey", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it("verifies MiniMax Token plan keys at the MiniMax API", async () => {
+    const request = respond(200, { data: [] });
+    await expect(validateAiApiKey("minimax", KEY, request)).resolves.toBeUndefined();
+    expect(request).toHaveBeenCalledWith(
+      "https://api.minimax.io/v1/models",
+      expect.objectContaining({ headers: { Authorization: `Bearer ${KEY}` } }),
+    );
+  });
+
   it.each([401, 403])("keeps rejecting the key on %s", async status => {
     expect(await failure(respond(status, `{"error":{"type":"authentication_error","message":"invalid x-api-key ${KEY}"}}`)))
       .toEqual({ status: 422, code: "ai_connection_api_key_rejected", message: "The provider rejected this API key." });

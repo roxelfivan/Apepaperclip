@@ -4026,6 +4026,13 @@
       "when": 1797984115074,
       "tag": "0576_messy_celestials",
       "breakpoints": true
+    },
+    {
+      "idx": 577,
+      "version": "7",
+      "when": 1798120000000,
+      "tag": "0577_minimax_ai_provider",
+      "breakpoints": true
     }
   ]
 }

@@ -314,7 +314,7 @@ export function aiConnectionCatalogSlug(provider: string, routing?: Pick<AiProvi
 
 /** Direct catalog setup presets; legacy gateway links still open their existing setup. */
 export function aiProviderSetupPreset(source: string | null): {
-  provider: "openrouter" | "bedrock" | "boundless" | "youcom-inference" | "microsoft-foundry" | "gateway" | "local" | "google";
+  provider: "openrouter" | "bedrock" | "boundless" | "youcom-inference" | "microsoft-foundry" | "gateway" | "local" | "google" | "minimax";
   protocol?: AiProviderRouting["protocol"];
   label?: string;
 } | undefined {
@@ -326,6 +326,8 @@ export function aiProviderSetupPreset(source: string | null): {
     case "google":
     case "google-ai":
       return { provider: "google", label: "Antigravity" };
+    case "minimax":
+      return { provider: "minimax", label: "MiniMax" };
     case "openrouter": case "bedrock": case "boundless": case "youcom-inference": case "microsoft-foundry": case "gateway": case "local": return { provider: source };
     default: return undefined;
   }

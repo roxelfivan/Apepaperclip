@@ -71,7 +71,7 @@ export function aiProviderForAdapter(
     {
       claude_local: "anthropic",
       codex_local: "openai",
-      opencode_local: "openrouter",
+      opencode_local: "minimax",
       pi_local: "openrouter",
       grok_local: "xai",
       copilot_runtime: "github",
@@ -115,8 +115,8 @@ export function AiConnectionField({
   const allowYouCom = supportsYouComInference(adapterType, pluginRunner);
   const multiProviderHarness = adapterType === "pi_local" || adapterType === "opencode_local";
   const supportedMultiProviders = adapterType === "opencode_local"
-    ? ["anthropic", "openai", "google", "openrouter", "xai"]
-    : ["anthropic", "openai", "google", "openrouter"];
+    ? ["anthropic", "openai", "google", "openrouter", "xai", "minimax"]
+    : ["anthropic", "openai", "google", "openrouter", "minimax"];
   const modelProvider = multiProviderHarness ? model?.split("/")[0] : undefined;
   const provider = multiProviderHarness && supportedMultiProviders.includes(modelProvider ?? "")
     ? modelProvider as AiProvider
@@ -164,7 +164,7 @@ export function AiConnectionField({
   const openConnection = (reconnect?: AiManagedConnectionSummary) => {
     returnFocus.current = document.activeElement as HTMLElement;
     setReconnecting(reconnect);
-    showSetup(!reconnect && (preferAdvanced || provider === "openrouter"));
+    showSetup(!reconnect && (preferAdvanced || provider === "openrouter" || provider === "minimax"));
     setAllAgents(accounts.data?.canManageConnections ?? false);
     setSavedAccount(undefined);
     selectDefault.reset();
@@ -175,7 +175,7 @@ export function AiConnectionField({
     ? "api_key"
     : (value && value.mode !== "router" && value.mode !== "responsible_user" ? value.method : undefined)
       ?? accounts.data?.connections.find((account) => account.provider === provider && account.isDefault)?.method
-      ?? (provider === "openrouter" || provider === "google" || provider === "github" ? "api_key" : "subscription");
+      ?? (provider === "openrouter" || provider === "google" || provider === "github" || provider === "minimax" ? "api_key" : "subscription");
   const compatiblePools = agentId ? accounts.data?.pools?.filter(pool => pool.enabled && pool.members.some(member => isAiConnectionCompatible(member.binding, routerAdapterType ?? adapterType, member.profile.model, member.profile.provider, member.profile.acpxAgent))) ?? [] : [];
   if (!provider) return null;
   if (legacy && !value && !adopting)

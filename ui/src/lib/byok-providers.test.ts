@@ -15,7 +15,7 @@ describe("byok-providers", () => {
     expect(BYOK_PROVIDER_DEFS.opencode.envKey).toBe("OPENCODE_API_KEY");
     expect(BYOK_PROVIDER_DEFS.openrouter.envKey).toBe("OPENROUTER_API_KEY");
     expect(BYOK_PROVIDER_DEFS.gemini.aiProvider).toBe("google");
-    expect(BYOK_PROVIDER_DEFS.minimax.aiProvider).toBeNull();
+    expect(BYOK_PROVIDER_DEFS.minimax.aiProvider).toBe("minimax");
     expect(BYOK_PROVIDER_DEFS.opencode.aiProvider).toBeNull();
     expect(BYOK_PROVIDER_DEFS.openrouter.aiProvider).toBe("openrouter");
   });

@@ -280,12 +280,28 @@ describe("AppDefinition catalog", () => {
   it("validates all Wave 1 definitions", () =>
     expect(() => appDefinitionsSchema.parse(APP_DEFINITIONS)).not.toThrow());
   it("lists model providers as regular tagged catalog entries", () => {
-    const slugs = ["openai", "anthropic", "openrouter", "boundless", "youcom-inference", "microsoft-foundry", "xai", "antigravity", "github-copilot", "bedrock", "responses-api", "messages-api", "chat-completions-api", "local"];
+    const slugs = ["openai", "anthropic", "openrouter", "minimax", "boundless", "youcom-inference", "microsoft-foundry", "xai", "antigravity", "github-copilot", "bedrock", "responses-api", "messages-api", "chat-completions-api", "local"];
     expect(APP_STORE_DEFINITIONS.filter(app => app.tags?.includes("model-provider")).map(app => app.slug).sort()).toEqual(slugs.sort());
     for (const slug of slugs) {
       const app = APP_STORE_DEFINITIONS.find(app => app.slug === slug)!;
       expect(app.methods.some(method => method.purpose === "ai" && method.transport === "runtime_auth")).toBe(true);
     }
+  });
+
+  it("offers MiniMax Token plan as a first-class AI connector", () => {
+    const minimax = getAppStoreDefinition("minimax")!;
+    expect(minimax.name).toBe("MiniMax");
+    expect(minimax.methods).toMatchObject([
+      {
+        purpose: "ai",
+        transport: "runtime_auth",
+        auth: "api_key",
+        ai: { provider: "minimax", method: "api_key" },
+        keyPlacement: { location: "env", name: "MINIMAX_API_KEY" },
+      },
+    ]);
+    expect(aiConnectionCatalogSlug("minimax")).toBe("minimax");
+    expect(aiProviderSetupPreset("minimax")).toEqual({ provider: "minimax", label: "MiniMax" });
   });
 
   it("keeps You.com inference separate from the hosted MCP tools", () => {
@@ -1010,7 +1026,7 @@ describe("AppDefinition catalog", () => {
       "similarweb",
       "xero",
     ]);
-    expect(APP_STORE_DEFINITIONS).toHaveLength(334);
+    expect(APP_STORE_DEFINITIONS).toHaveLength(335);
     const connectableSlugs = new Set(
       CONNECTABLE_APP_DEFINITIONS.map((entry) => entry.slug),
     );

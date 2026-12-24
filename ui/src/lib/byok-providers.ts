@@ -13,7 +13,7 @@ export type ByokProviderDefinition = {
   keyUrl: string;
   keyUrlLabel: string;
   /** Paperclip AI-connection provider when the key can be registered as an account. */
-  aiProvider: "google" | "openrouter" | null;
+  aiProvider: "google" | "openrouter" | "minimax" | null;
 };
 
 export const BYOK_PROVIDER_DEFS: Record<ByokProvider, ByokProviderDefinition> = {
@@ -37,7 +37,7 @@ export const BYOK_PROVIDER_DEFS: Record<ByokProvider, ByokProviderDefinition> = 
     models: ["MiniMax-M2.7", "MiniMax-M3", "MiniMax-M3.1-Flash"],
     keyUrl: "https://platform.minimax.io/user-center/basic-information/interface-key",
     keyUrlLabel: "platform.minimax.io",
-    aiProvider: null,
+    aiProvider: "minimax",
   },
   opencode: {
     id: "opencode",
