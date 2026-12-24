@@ -26,7 +26,7 @@ Telemetry is off in this fork’s intended setup. Do not paste keys into chat.
 
 ## What leaves the instance
 
-- **Model calls.** When an agent heartbeats, the adapter sends prompts to Gemini, MiniMax, or OpenRouter using your key. Those providers see the prompt content under their terms.
+- **Model calls.** When an agent heartbeats, the adapter sends prompts to Gemini, MiniMax, OpenCode, or OpenRouter using your key. Those providers see the prompt content under their terms.
 - **Nothing to Paperclip Cloud** for billing. Do not put this instance on Funnel if you want it tailnet-only.
 
 ## Keys

@@ -145,7 +145,7 @@ describe("OpenCode local skill injection", () => {
     expect(prompts[1]).toContain("Connection tools:");
   });
 
-  it("retries MiniMax-M2.7 with OpenRouter Nemotron after a MiniMax provider error", async () => {
+  it("retries MiniMax-M2.7 with OpenCode Zen after a MiniMax provider error", async () => {
     const commandPath = path.join(configHome, "fake-opencode-minimax-fallback");
     await fs.writeFile(commandPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     runProcessMock
@@ -169,22 +169,22 @@ describe("OpenCode local skill injection", () => {
         env: {
           OPENCODE_ALLOW_ALL_MODELS: "1",
           MINIMAX_API_KEY: "minimax-fixture-key",
-          OPENROUTER_API_KEY: "openrouter-fixture-key",
+          OPENCODE_API_KEY: "opencode-fixture-key",
         },
       },
       context: {},
       onLog: async (_stream, chunk) => { logs.push(chunk); },
     });
-    expect(logs.join("")).toContain("MiniMax failed; retrying with openrouter/nvidia/nemotron-3.5-super-vl:free");
+    expect(logs.join("")).toContain("MiniMax failed; retrying with opencode/big-pickle");
     expect(result.exitCode).toBe(0);
-    expect(result.model).toBe("openrouter/nvidia/nemotron-3.5-super-vl:free");
+    expect(result.model).toBe("opencode/big-pickle");
     const models = runProcessMock.mock.calls
       .map((call) => call[3] as string[])
       .filter((args) => Array.isArray(args) && args.includes("--model"))
       .map((args) => args[args.indexOf("--model") + 1]);
     expect(models).toEqual([
       "minimax/MiniMax-M2.7",
-      "openrouter/nvidia/nemotron-3.5-super-vl:free",
+      "opencode/big-pickle",
     ]);
   });
 

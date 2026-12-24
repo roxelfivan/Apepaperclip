@@ -25,9 +25,11 @@ From **Agents**, create an agent with:
 - **Name and title** — how it appears on the board.
 - **Role / capabilities** — short description of what it should do.
 - **Reports to** — CEO reports to nobody; others report to one manager.
-- **Adapter** — how the process actually runs (Claude Code, Codex, OpenCode, shell, HTTP webhook, and similar Paperclip adapters). The control plane does not execute the model itself; the adapter does.
-- **Model** — must match a key you stored ([API keys](api-keys.md)). MiniMax on OpenCode: `minimax/MiniMax-M2.7`. That adapter retries OpenRouter Nemotron if MiniMax fails and you also saved an OpenRouter key.
+- **Adapter** — how the process actually runs. **Default: OpenCode.** Codex, Claude, and others stay selectable.
+- **Model** — **default: `minimax/MiniMax-M2.7`** (MiniMax API key first). Must match a key you stored ([API keys](api-keys.md)). On OpenCode, MiniMax retries **`opencode/big-pickle`** if MiniMax fails and you also saved an OpenCode API key.
 - **Budget** (optional) — monthly spend cap in the Paperclip sense (billed cost). Subscription usage that bills $0 still shows usage, not salary burn.
+
+Existing agents keep their harness until you edit them. Changing hire defaults does not migrate a Codex CEO.
 
 Without any BYOK secret, hire may route you to Settings first.
 

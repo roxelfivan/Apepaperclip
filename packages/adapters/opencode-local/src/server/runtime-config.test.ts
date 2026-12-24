@@ -558,24 +558,24 @@ describe("prepareOpenCodeRuntimeConfig", () => {
     await prepared.cleanup();
   });
 
-  it("registers OpenRouter Nemotron when MiniMax is primary and an OpenRouter key exists", async () => {
+  it("registers OpenCode Zen Big Pickle when MiniMax is primary and an OpenCode key exists", async () => {
     const configHome = await makeConfigHome();
     const prepared = await prepareOpenCodeRuntimeConfig({
       env: {
         XDG_CONFIG_HOME: configHome,
         MINIMAX_API_KEY: "minimax-fixture-key",
-        OPENROUTER_API_KEY: "openrouter-fixture-key",
+        OPENCODE_API_KEY: "opencode-fixture-key",
       },
       config: { model: "minimax/MiniMax-M2.7" },
     });
     cleanupPaths.add(prepared.env.XDG_CONFIG_HOME);
     const config = JSON.parse(
       await fs.readFile(path.join(prepared.env.XDG_CONFIG_HOME, "opencode", "opencode.json"), "utf8"),
-    ) as { provider: { openrouter?: { models?: Record<string, unknown> } } };
-    expect(config.provider.openrouter?.models?.["nvidia/nemotron-3.5-super-vl:free"]).toMatchObject({
-      name: "nvidia/nemotron-3.5-super-vl:free",
+    ) as { provider: { opencode?: { models?: Record<string, unknown> } } };
+    expect(config.provider.opencode?.models?.["big-pickle"]).toMatchObject({
+      name: "big-pickle",
     });
-    expect(prepared.notes.some((note) => note.includes("OpenRouter fallback"))).toBe(true);
+    expect(prepared.notes.some((note) => note.includes("OpenCode Zen fallback"))).toBe(true);
     await prepared.cleanup();
   });
 

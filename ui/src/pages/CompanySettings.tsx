@@ -318,7 +318,7 @@ export function CompanySettings() {
         <h1 className="text-lg font-semibold">General</h1>
       </div>
       <p className="max-w-2xl rounded-2xl border border-border bg-card px-4 py-3 text-sm">
-        Paste Gemini, MiniMax, or OpenRouter keys on{" "}
+        Paste Gemini, MiniMax, OpenCode, or OpenRouter keys on{" "}
         <Link className="font-medium underline underline-offset-4" to="/company/settings/api-keys">
           API keys
         </Link>

@@ -4408,7 +4408,7 @@ describe("OpenCodeServerDriver", () => {
     } finally { await session.close({ reason: "test complete" }); }
   });
 
-  it("retries MiniMax-M2.7 with OpenRouter Nemotron after a MiniMax session.error", async () => {
+  it("retries MiniMax-M2.7 with OpenCode Zen after a MiniMax session.error", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-minimax-fallback-"));
     const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-minimax-fallback-workspace-"));
@@ -4426,7 +4426,7 @@ describe("OpenCodeServerDriver", () => {
       environment: {
         PATH: process.env.PATH,
         MINIMAX_API_KEY: "minimax-fixture-key",
-        OPENROUTER_API_KEY: "openrouter-fixture-key",
+        OPENCODE_API_KEY: "opencode-fixture-key",
       },
       fetch: async (input, init) => {
         if (String(input).endsWith("/event")) {
@@ -4464,8 +4464,8 @@ describe("OpenCodeServerDriver", () => {
       })}\n\n`));
       await secondPromptReady;
       expect(prompts[1]).toMatchObject({
-        providerID: "openrouter",
-        modelID: "nvidia/nemotron-3.5-super-vl:free",
+        providerID: "opencode",
+        modelID: "big-pickle",
       });
       const sessionID = session.ids().providerSessionId;
       stream.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({
@@ -4493,7 +4493,7 @@ describe("OpenCodeServerDriver", () => {
       expect(observed.map((event) => event.eventType)).not.toContain("turn.failed");
       expect(observed.some((event) => event.eventType === "turn.completed")).toBe(true);
       expect(String(observed.find((event) => event.eventType === "provider.notice.recorded")?.payload.summary))
-        .toContain("retrying with openrouter/");
+        .toContain("retrying with opencode/");
     } finally {
       await session.close({ reason: "test complete" });
     }

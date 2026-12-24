@@ -26,7 +26,7 @@
 
 ## Forced to Settings → API keys
 
-Expected when **no** Gemini / MiniMax / OpenRouter secret exists (UI or env). Paste a key or set `GEMINI_API_KEY` / `MINIMAX_API_KEY` / `OPENROUTER_API_KEY` and restart.
+Expected when **no** Gemini / MiniMax / OpenCode / OpenRouter secret exists (UI or env). Paste a key or set `GEMINI_API_KEY` / `MINIMAX_API_KEY` / `OPENCODE_API_KEY` / `OPENROUTER_API_KEY` and restart.
 
 ## Agents stay idle / never call a model
 
@@ -42,7 +42,7 @@ Expected when **no** Gemini / MiniMax / OpenRouter secret exists (UI or env). Pa
 - Adapter missing on the Pi (CLI not in the image, bad HTTP URL).
 - Board OOM-killed the process — see below.
 - Codex + Custom gateway against MiniMax is the wrong protocol. Use **OpenCode** with `minimax/MiniMax-M2.7` and `MINIMAX_API_KEY`. Company **AI billing** must allow paid keys (`allow_paid`) if you use MiniMax API.
-- OpenCode MiniMax retry needs an OpenRouter key. Without `OPENROUTER_API_KEY`, a MiniMax failure stays failed.
+- OpenCode MiniMax retry needs an OpenCode API key. Without `OPENCODE_API_KEY`, a MiniMax failure stays failed.
 
 ## Container OOM / Pi frozen
 

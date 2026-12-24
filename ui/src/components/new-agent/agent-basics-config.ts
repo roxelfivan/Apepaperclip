@@ -3,6 +3,7 @@ import {
   type Agent,
   type EnvBinding,
 } from "@paperclipai/shared";
+import { DEFAULT_HIRE_ADAPTER_TYPE, DEFAULT_HIRE_MODEL } from "../agent-config-defaults";
 import { buildNewAgentRuntimeConfig } from "@/lib/new-agent-runtime-config";
 import { CLAUDE_OAUTH_TOKEN_ENV_KEY } from "../environment-variables-editor/model";
 import type {
@@ -68,6 +69,16 @@ const MANAGED_AI_CONFLICTING_ROUTING_ENV_KEYS = new Set([
 
 export function isCoreProviderAdapter(value: string): value is ProviderAuthAdapterType {
   return CORE_PROVIDER_ADAPTERS.has(value as ProviderAuthAdapterType);
+}
+
+/** Fill MiniMax-on-OpenCode when hire persist has no model yet. */
+export function applyDefaultHireAdapterConfig(
+  adapterType: string,
+  adapterConfig: Record<string, unknown>,
+): Record<string, unknown> {
+  if (adapterType !== DEFAULT_HIRE_ADAPTER_TYPE) return adapterConfig;
+  if (typeof adapterConfig.model === "string" && adapterConfig.model.trim()) return adapterConfig;
+  return { ...adapterConfig, model: DEFAULT_HIRE_MODEL };
 }
 
 export function resolveWireAdapterSelection(adapterType: string, cloud: boolean) {

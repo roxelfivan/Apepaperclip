@@ -42,7 +42,8 @@ export const SANDBOX_INSTALL_COMMAND =
   'fi; ' +
   'fi';
 
-export const DEFAULT_OPENCODE_LOCAL_MODEL = "openai/gpt-5.2-codex";
+/** OpenCode hire/fill default: MiniMax general API via `MINIMAX_API_KEY`. Keep in sync with `MINIMAX_OPENCODE_PRIMARY_MODEL`. */
+export const DEFAULT_OPENCODE_LOCAL_MODEL = "minimax/MiniMax-M2.7";
 
 export function isValidOpenCodeModelId(value: unknown): value is string {
   if (typeof value !== "string") return false;
@@ -53,6 +54,7 @@ export function isValidOpenCodeModelId(value: unknown): value is string {
 
 export const models: Array<{ id: string; label: string }> = [
   { id: DEFAULT_OPENCODE_LOCAL_MODEL, label: DEFAULT_OPENCODE_LOCAL_MODEL },
+  { id: "openai/gpt-5.2-codex", label: "openai/gpt-5.2-codex" },
   { id: "openai/gpt-6.3-astra", label: "openai/gpt-6.3-astra" },
   { id: "openai/gpt-6.2-sol", label: "openai/gpt-6.2-sol" },
   { id: "openai/gpt-6.2-astra", label: "openai/gpt-6.2-astra" },

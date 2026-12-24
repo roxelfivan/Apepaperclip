@@ -62,7 +62,7 @@ import {
 import { markOpenCodeConfigDependenciesInstalled } from "./config-dependencies.js";
 import {
   isRetryableMiniMaxProviderFailure,
-  openRouterFallbackModelId,
+  openCodeZenFallbackModelId,
   resolveOpenCodeMiniMaxFallback,
 } from "./minimax-fallback.js";
 
@@ -630,7 +630,7 @@ class OpenCodeHarnessSession implements HarnessSession {
   #model: string;
   #lastPrompt: string | null = null;
   #didMiniMaxFallback = false;
-  readonly #openRouterApiKey: string | null;
+  readonly #openCodeApiKey: string | null;
   #taskEnvelope: CodexTaskEnvelope;
   readonly #completionTools: readonly string[];
   readonly #systemInstructions: string;
@@ -810,7 +810,7 @@ class OpenCodeHarnessSession implements HarnessSession {
     this.#runnerInstanceId = input.runnerInstanceId;
     this.#primaryModel = input.model;
     this.#model = input.model;
-    this.#openRouterApiKey = input.observabilityEnvironment?.OPENROUTER_API_KEY?.trim() || null;
+    this.#openCodeApiKey = input.observabilityEnvironment?.OPENCODE_API_KEY?.trim() || null;
     this.#conversationMode = input.conversationMode ?? "task";
     this.#taskEnvelope = input.taskEnvelope;
     this.#completionTools = input.completionTools;
@@ -2542,7 +2542,7 @@ class OpenCodeHarnessSession implements HarnessSession {
       const fallback = resolveOpenCodeMiniMaxFallback({
         model: this.#model,
         alreadyFellBack: this.#didMiniMaxFallback,
-        openRouterApiKey: this.#openRouterApiKey,
+        openCodeApiKey: this.#openCodeApiKey,
       });
       if (
         fallback &&
@@ -3523,9 +3523,9 @@ async function startRuntime(input: {
 
     const fallbackModel = resolveOpenCodeMiniMaxFallback({
       model: input.options.model,
-      openRouterApiKey: providerEnvironment.OPENROUTER_API_KEY,
+      openCodeApiKey: providerEnvironment.OPENCODE_API_KEY,
     });
-    const fallbackModelId = fallbackModel ? openRouterFallbackModelId(fallbackModel) : null;
+    const fallbackModelId = fallbackModel ? openCodeZenFallbackModelId(fallbackModel) : null;
     const config = {
       $schema: "https://opencode.ai/config.json",
       model: input.options.model,
@@ -3566,15 +3566,10 @@ async function startRuntime(input: {
         },
         ...(fallbackModelId
           ? {
-              openrouter: {
-                options: { headers: OPENROUTER_ATTRIBUTION_HEADERS },
+              opencode: {
                 models: {
                   [fallbackModelId]: {
                     name: fallbackModelId,
-                    variants: {
-                      "paperclip-default": {},
-                      "paperclip-no-reasoning": { reasoning: { enabled: false } },
-                    },
                   },
                 },
               },

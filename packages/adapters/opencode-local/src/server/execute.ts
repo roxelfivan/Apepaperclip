@@ -835,10 +835,10 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
         !attempt.proc.timedOut && ((attempt.proc.exitCode ?? 0) !== 0 || Boolean(attempt.parsed.errorMessage));
       const fallbackModel = resolveOpenCodeMiniMaxFallback({
         model,
-        openRouterApiKey:
-          preparedRuntimeConfig.env.OPENROUTER_API_KEY
-          ?? env.OPENROUTER_API_KEY
-          ?? process.env.OPENROUTER_API_KEY,
+        openCodeApiKey:
+          preparedRuntimeConfig.env.OPENCODE_API_KEY
+          ?? env.OPENCODE_API_KEY
+          ?? process.env.OPENCODE_API_KEY,
         fallbackModel: asString(config.fallbackModel, "").trim() || null,
       });
       if (

@@ -45,6 +45,7 @@ import {
   useManagedAiHarnessChoices,
 } from "./ManagedAiHarnessTiles";
 import {
+  applyDefaultHireAdapterConfig,
   isCoreProviderAdapter,
   isSameHarnessSetupDraft,
   mergeResumedDraftAdapterConfig,
@@ -417,6 +418,7 @@ export function AgentBasicsDialog({
       targetAdapter,
       cloud,
     );
+    const hiredAdapterConfig = applyDefaultHireAdapterConfig(nextAdapter, adapterConfig);
     const pendingAntigravity = nextProvider === "antigravity" && !antigravityQualified;
     const { setupAdapterChoice: _previousChoice, ...metadata } = agent.metadata ?? {};
     agent = await agentsApi.update(
@@ -438,7 +440,7 @@ export function AgentBasicsDialog({
           : {
               adapterType: nextAdapter,
               runner: nextRunner,
-              adapterConfig,
+              adapterConfig: hiredAdapterConfig,
               metadata: { ...metadata, setupAdapterPending: false },
             }),
       },

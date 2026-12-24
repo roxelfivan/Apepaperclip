@@ -280,8 +280,17 @@ describe("AgentBasicsDialog single-modal New Agent flow", () => {
 
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
     expect(mocks.hireAgent).not.toHaveBeenCalled();
+    expect(mocks.updateAgent).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        adapterType: "opencode_local",
+        adapterConfig: expect.objectContaining({ model: "minimax/MiniMax-M2.7" }),
+      }),
+      "company-1",
+    );
     expect(onComplete.mock.calls[0]?.[0]).toMatchObject({
       adapterType: "opencode_local",
+      adapterConfig: expect.objectContaining({ model: "minimax/MiniMax-M2.7" }),
       pauseReason: "setup",
     });
   });

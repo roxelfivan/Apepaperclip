@@ -17,7 +17,7 @@ There is no Vercel step. Do **not** use Tailscale Funnel. Do **not** use subnet 
 | OS | 64-bit Debian or Ubuntu for the board (vendor image is fine). You need a shell as a user in the `docker` group. |
 | Network | Ethernet if you can. The Pi must reach Docker Hub / GitHub to build. |
 | Tailscale | Same tailnet on the Pi and the phone. On this board, Tailscale runs with **userspace networking**. |
-| LLM key | Gemini, MiniMax, and/or OpenRouter. You pay the provider, not Apepaperclip. |
+| LLM key | Gemini, MiniMax, OpenCode, and/or OpenRouter. You pay the provider, not Apepaperclip. |
 
 Apepaperclip is a fork of [Paperclip](https://github.com/paperclipai/paperclip) (MIT). The Docker image is large (Node 24 + adapter CLIs). First **build on the Pi is slow** (see [Build time](#6-build-and-start)).
 
@@ -187,7 +187,7 @@ Remote URL (tailnet only, **never Funnel**):
 1. Phone or laptop on the same tailnet.
 2. Open `https://orangepi4pro.tailXXXX.ts.net:8446`.
 3. Create the first account **promptly**. That user becomes **admin** (claim).
-4. **Settings → API keys**: Gemini, MiniMax, or OpenRouter. Paste the key, save.
+4. **Settings → API keys**: Gemini, MiniMax, OpenCode, or OpenRouter. Paste the key, save. MiniMax is the hire default; OpenCode is the MiniMax retry key.
 
 Keys travel over **HTTPS inside the tailnet**. They are stored **server-side** in the data directory (Postgres / instance secrets), not only in the browser, and not on paperclip.ing.
 

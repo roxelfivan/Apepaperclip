@@ -1,6 +1,6 @@
 # API keys
 
-Apepaperclip is **bring your own key**. The board does not sell tokens. Agents call Gemini, MiniMax, or OpenRouter with credentials you provide.
+Apepaperclip is **bring your own key**. The board does not sell tokens. Agents call Gemini, MiniMax, OpenCode, or OpenRouter with credentials you provide.
 
 ![Key is pasted in Settings, stored on the Pi, used by agents](graphics/keys.svg)
 
@@ -21,6 +21,7 @@ Apepaperclip is **bring your own key**. The board does not sell tokens. Agents c
 | --- | --- |
 | `GEMINI_API_KEY` | Google Gemini |
 | `MINIMAX_API_KEY` | MiniMax |
+| `OPENCODE_API_KEY` | OpenCode Zen / Console |
 | `OPENROUTER_API_KEY` | OpenRouter |
 
 Example: repo-root `.env` copied from `docker/.env.example`. Restart compose after changing env. Keys saved in Settings live in the data directory. Backups of that directory contain keys. Use a dedicated provider key with a spend cap.
@@ -41,7 +42,14 @@ Gemini can also appear as a first-class AI connection in Paperclip’s connectio
 - Save it under MiniMax in Settings, or set `MINIMAX_API_KEY`.
 - Optional endpoint if you do not use the default (`https://api.minimax.io/v1`).
 - Chat model picker: paste a **general API** model ID such as `MiniMax-M2.7` (OpenCode stores it as `minimax/MiniMax-M2.7`). You are not limited to the OpenRouter catalog.
-- For the CEO / OpenCode agent, set the model to **`minimax/MiniMax-M2.7`**. OpenCode calls MiniMax first. If that run fails and `OPENROUTER_API_KEY` is present, it retries **`openrouter/nvidia/nemotron-3.5-super-vl:free`** on the same agent. Do not put MiniMax on Codex or a Custom gateway.
+- Hire defaults to OpenCode with **`minimax/MiniMax-M2.7`**. OpenCode calls MiniMax first. If that run fails and `OPENCODE_API_KEY` is present, it retries **`opencode/big-pickle`** on the same agent (OpenCode Zen). Do not put MiniMax on Codex or a Custom gateway.
+
+## OpenCode
+
+- Get a key from [OpenCode](https://opencode.ai/auth) (Zen / Console).
+- Save it under OpenCode in Settings, or set `OPENCODE_API_KEY`.
+- This key is the **fallback** after MiniMax, not the hire default model.
+- Fallback model: **`opencode/big-pickle`**.
 
 ## OpenRouter
 
@@ -53,7 +61,7 @@ One OpenRouter key can reach many underlying models. You still choose a model pe
 
 ## You can use more than one
 
-Save Gemini **and** OpenRouter if you want. Hire one agent on Gemini and another on OpenRouter. Missing keys for a provider only block **that** provider.
+Save MiniMax **and** OpenCode if you want MiniMax first with an OpenCode retry. You can also save Gemini or OpenRouter for other agents. Missing keys for a provider only block **that** provider.
 
 ## What a saved key does not do
 

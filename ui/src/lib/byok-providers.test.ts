@@ -9,12 +9,14 @@ import {
 } from "./byok-providers";
 
 describe("byok-providers", () => {
-  it("names Gemini, MiniMax, and OpenRouter env keys the adapters already read", () => {
+  it("names Gemini, MiniMax, OpenCode, and OpenRouter env keys the adapters already read", () => {
     expect(BYOK_PROVIDER_DEFS.gemini.envKey).toBe("GEMINI_API_KEY");
     expect(BYOK_PROVIDER_DEFS.minimax.envKey).toBe("MINIMAX_API_KEY");
+    expect(BYOK_PROVIDER_DEFS.opencode.envKey).toBe("OPENCODE_API_KEY");
     expect(BYOK_PROVIDER_DEFS.openrouter.envKey).toBe("OPENROUTER_API_KEY");
     expect(BYOK_PROVIDER_DEFS.gemini.aiProvider).toBe("google");
     expect(BYOK_PROVIDER_DEFS.minimax.aiProvider).toBeNull();
+    expect(BYOK_PROVIDER_DEFS.opencode.aiProvider).toBeNull();
     expect(BYOK_PROVIDER_DEFS.openrouter.aiProvider).toBe("openrouter");
   });
 

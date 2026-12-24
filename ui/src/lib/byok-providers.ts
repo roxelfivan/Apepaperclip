@@ -1,5 +1,5 @@
 /** Providers Apepaperclip first-run Settings asks for. */
-export const BYOK_PROVIDERS = ["gemini", "minimax", "openrouter"] as const;
+export const BYOK_PROVIDERS = ["gemini", "minimax", "opencode", "openrouter"] as const;
 
 export type ByokProvider = (typeof BYOK_PROVIDERS)[number];
 
@@ -37,6 +37,17 @@ export const BYOK_PROVIDER_DEFS: Record<ByokProvider, ByokProviderDefinition> = 
     models: ["MiniMax-M2.7", "MiniMax-M3", "MiniMax-M3.1-Flash"],
     keyUrl: "https://platform.minimax.io/user-center/basic-information/interface-key",
     keyUrlLabel: "platform.minimax.io",
+    aiProvider: null,
+  },
+  opencode: {
+    id: "opencode",
+    label: "OpenCode",
+    envKey: "OPENCODE_API_KEY",
+    endpoint: "https://opencode.ai/zen/v1",
+    model: "opencode/big-pickle",
+    models: ["opencode/big-pickle"],
+    keyUrl: "https://opencode.ai/auth",
+    keyUrlLabel: "opencode.ai/auth",
     aiProvider: null,
   },
   openrouter: {
