@@ -558,6 +558,27 @@ describe("prepareOpenCodeRuntimeConfig", () => {
     await prepared.cleanup();
   });
 
+  it("registers OpenRouter Nemotron when MiniMax is primary and an OpenRouter key exists", async () => {
+    const configHome = await makeConfigHome();
+    const prepared = await prepareOpenCodeRuntimeConfig({
+      env: {
+        XDG_CONFIG_HOME: configHome,
+        MINIMAX_API_KEY: "minimax-fixture-key",
+        OPENROUTER_API_KEY: "openrouter-fixture-key",
+      },
+      config: { model: "minimax/MiniMax-M2.7" },
+    });
+    cleanupPaths.add(prepared.env.XDG_CONFIG_HOME);
+    const config = JSON.parse(
+      await fs.readFile(path.join(prepared.env.XDG_CONFIG_HOME, "opencode", "opencode.json"), "utf8"),
+    ) as { provider: { openrouter?: { models?: Record<string, unknown> } } };
+    expect(config.provider.openrouter?.models?.["nvidia/nemotron-3.5-super-vl:free"]).toMatchObject({
+      name: "nvidia/nemotron-3.5-super-vl:free",
+    });
+    expect(prepared.notes.some((note) => note.includes("OpenRouter fallback"))).toBe(true);
+    await prepared.cleanup();
+  });
+
   it("does not clobber a non-OpenAI MiniMax provider from PAPERCLIP_OPENCODE_PROVIDERS", async () => {
     const configHome = await makeConfigHome();
     const prepared = await prepareOpenCodeRuntimeConfig({

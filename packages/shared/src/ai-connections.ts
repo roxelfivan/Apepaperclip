@@ -85,6 +85,7 @@ export function aiConnectionSourceSlug(
 /** OpenCode provider -> environment variable keys (ordered by precedence). */
 export const OPENCODE_PROVIDER_CREDENTIAL_ENV_KEYS = {
   openrouter: ["OPENROUTER_API_KEY"],
+  minimax: ["MINIMAX_API_KEY"],
   google: ["GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_API_KEY"],
   anthropic: ["ANTHROPIC_API_KEY"],
   openai: ["OPENAI_API_KEY"],

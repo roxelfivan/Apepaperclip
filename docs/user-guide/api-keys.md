@@ -40,7 +40,8 @@ Gemini can also appear as a first-class AI connection in Paperclip’s connectio
 - Get a key from MiniMax.
 - Save it under MiniMax in Settings, or set `MINIMAX_API_KEY`.
 - Optional endpoint if you do not use the default (`https://api.minimax.io/v1`).
-- Chat model picker: paste a **general API** model ID such as `MiniMax-M3` (OpenCode stores it as `minimax/MiniMax-M3`). You are not limited to the OpenRouter catalog.
+- Chat model picker: paste a **general API** model ID such as `MiniMax-M2.7` (OpenCode stores it as `minimax/MiniMax-M2.7`). You are not limited to the OpenRouter catalog.
+- For the CEO / OpenCode agent, set the model to **`minimax/MiniMax-M2.7`**. OpenCode calls MiniMax first. If that run fails and `OPENROUTER_API_KEY` is present, it retries **`openrouter/nvidia/nemotron-3.5-super-vl:free`** on the same agent. Do not put MiniMax on Codex or a Custom gateway.
 
 ## OpenRouter
 

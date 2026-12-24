@@ -7,6 +7,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inferOpenAiCompatibleBiller, type AdapterExecutionContext, type AdapterExecutionResult } from "@paperclipai/adapter-utils";
 import {
+  isRetryableMiniMaxProviderFailure,
+  resolveOpenCodeMiniMaxFallback,
+} from "@paperclipai/adapter-utils/minimax-opencode";
+import {
   managedRemoteHomeEnvironment,
   adapterExecutionTargetIsRemote,
   adapterExecutionTargetRemoteCwd,
@@ -243,7 +247,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       : DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE,
   );
   const command = asString(config.command, "opencode");
-  const model = asString(config.model, "").trim();
+  let model = asString(config.model, "").trim();
   const variant = asString(config.variant, "").trim();
 
   const workspaceContext = parseObject(context.paperclipWorkspace);
@@ -812,6 +816,8 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       const initial = await runAttempt(sessionId);
       const initialFailed =
         !initial.proc.timedOut && ((initial.proc.exitCode ?? 0) !== 0 || Boolean(initial.parsed.errorMessage));
+      let attempt = initial;
+      let unknownSessionRetry = false;
       if (
         sessionId &&
         initialFailed &&
@@ -821,11 +827,34 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
           "stdout",
           `[paperclip] OpenCode session "${sessionId}" is unavailable; retrying with a fresh session.\n`,
         );
-        const retry = await runAttempt(null);
-        return toResult(retry, true);
+        attempt = await runAttempt(null);
+        unknownSessionRetry = true;
       }
 
-      return toResult(initial);
+      const attemptFailed =
+        !attempt.proc.timedOut && ((attempt.proc.exitCode ?? 0) !== 0 || Boolean(attempt.parsed.errorMessage));
+      const fallbackModel = resolveOpenCodeMiniMaxFallback({
+        model,
+        openRouterApiKey:
+          preparedRuntimeConfig.env.OPENROUTER_API_KEY
+          ?? env.OPENROUTER_API_KEY
+          ?? process.env.OPENROUTER_API_KEY,
+        fallbackModel: asString(config.fallbackModel, "").trim() || null,
+      });
+      if (
+        attemptFailed &&
+        fallbackModel &&
+        isRetryableMiniMaxProviderFailure(attempt.parsed.errorMessage ?? attempt.rawStderr)
+      ) {
+        await onLog(
+          "stdout",
+          `[paperclip] MiniMax failed; retrying with ${fallbackModel}.\n`,
+        );
+        model = fallbackModel;
+        attempt = await runAttempt(unknownSessionRetry ? null : sessionId);
+      }
+
+      return toResult(attempt, unknownSessionRetry);
     } finally {
       try {
         await providerStop.collectBeforeRestore();

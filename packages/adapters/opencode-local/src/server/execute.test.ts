@@ -145,6 +145,49 @@ describe("OpenCode local skill injection", () => {
     expect(prompts[1]).toContain("Connection tools:");
   });
 
+  it("retries MiniMax-M2.7 with OpenRouter Nemotron after a MiniMax provider error", async () => {
+    const commandPath = path.join(configHome, "fake-opencode-minimax-fallback");
+    await fs.writeFile(commandPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    runProcessMock
+      .mockReset()
+      .mockResolvedValueOnce(probeResult({
+        exitCode: 1,
+        stdout: JSON.stringify({ type: "error", error: "MiniMax connection failed." }),
+      }))
+      .mockResolvedValueOnce(probeResult({
+        stdout: JSON.stringify({ type: "text", sessionID: "fallback", part: { text: "ok" } }),
+      }));
+    const logs: string[] = [];
+    const result = await execute({
+      runId: "run-minimax-fallback",
+      agent: { id: "agent-1", companyId: "company-1", name: "OpenCode", adapterType: "opencode_local", adapterConfig: {} },
+      runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
+      config: {
+        command: commandPath,
+        cwd: configHome,
+        model: "minimax/MiniMax-M2.7",
+        env: {
+          OPENCODE_ALLOW_ALL_MODELS: "1",
+          MINIMAX_API_KEY: "minimax-fixture-key",
+          OPENROUTER_API_KEY: "openrouter-fixture-key",
+        },
+      },
+      context: {},
+      onLog: async (_stream, chunk) => { logs.push(chunk); },
+    });
+    expect(logs.join("")).toContain("MiniMax failed; retrying with openrouter/nvidia/nemotron-3.5-super-vl:free");
+    expect(result.exitCode).toBe(0);
+    expect(result.model).toBe("openrouter/nvidia/nemotron-3.5-super-vl:free");
+    const models = runProcessMock.mock.calls
+      .map((call) => call[3] as string[])
+      .filter((args) => Array.isArray(args) && args.includes("--model"))
+      .map((args) => args[args.indexOf("--model") + 1]);
+    expect(models).toEqual([
+      "minimax/MiniMax-M2.7",
+      "openrouter/nvidia/nemotron-3.5-super-vl:free",
+    ]);
+  });
+
   it("injects runtime skills into the configured child HOME", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-configured-home-"));
     const processHome = path.join(root, "process-home");

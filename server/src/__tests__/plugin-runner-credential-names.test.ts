@@ -74,7 +74,7 @@ describe("plugin Runner provider credential names", () => {
       .filter((name) => !internalProxyEnvKeys.has(name))
       .sort();
     const sharedOpenCodeKeys = [...new Set(OPENCODE_CREDENTIAL_ENV_KEYS)].sort();
-    const proxyOpenCodeKeys = [...new Set(["OPENROUTER_API_KEY", ...OPENCODE_DIRECT_PROVIDER_API_KEY_ENV_KEYS])].sort();
+    const proxyOpenCodeKeys = [...new Set(["OPENROUTER_API_KEY", "MINIMAX_API_KEY", ...OPENCODE_DIRECT_PROVIDER_API_KEY_ENV_KEYS])].sort();
     expect(sharedOpenCodeKeys).toEqual(sdkOpenCodeKeys);
     expect(proxyOpenCodeKeys).toEqual(sharedOpenCodeKeys);
     for (const name of sharedOpenCodeKeys) {

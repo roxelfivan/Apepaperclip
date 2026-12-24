@@ -4408,6 +4408,97 @@ describe("OpenCodeServerDriver", () => {
     } finally { await session.close({ reason: "test complete" }); }
   });
 
+  it("retries MiniMax-M2.7 with OpenRouter Nemotron after a MiniMax session.error", async () => {
+    await chmod(fixture, 0o755);
+    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-minimax-fallback-"));
+    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-minimax-fallback-workspace-"));
+    roots.push(root, workspace);
+    let stream!: ReadableStreamDefaultController<Uint8Array>;
+    let streamOpened!: () => void;
+    const opened = new Promise<void>((resolve) => { streamOpened = resolve; });
+    const prompts: Array<{ providerID?: string; modelID?: string }> = [];
+    let secondPrompt!: () => void;
+    const secondPromptReady = new Promise<void>((resolve) => { secondPrompt = resolve; });
+    const driver = new OpenCodeServerDriver({
+      model: "minimax/MiniMax-M2.7",
+      runtimeDirectory: root,
+      command: fixture,
+      environment: {
+        PATH: process.env.PATH,
+        MINIMAX_API_KEY: "minimax-fixture-key",
+        OPENROUTER_API_KEY: "openrouter-fixture-key",
+      },
+      fetch: async (input, init) => {
+        if (String(input).endsWith("/event")) {
+          return new Response(new ReadableStream<Uint8Array>({
+            start(controller) { stream = controller; streamOpened(); },
+          }), { headers: { "Content-Type": "text/event-stream" } });
+        }
+        if (String(input).endsWith("/prompt_async")) {
+          const body = JSON.parse(String(init?.body ?? "{}")) as { providerID?: string; modelID?: string };
+          prompts.push(body);
+          if (prompts.length === 2) {
+            queueMicrotask(() => secondPrompt());
+            return new Response(null, { status: 204 });
+          }
+        }
+        return fetch(input, init);
+      },
+    });
+    const session = await driver.openSession({
+      runId: "minimax-fallback",
+      normalizedSessionId: "minimax-fallback",
+      workingDirectory: workspace,
+    });
+    try {
+      const events = collectTurnEvents(session.events());
+      await session.startTurn({ message: { role: "user", text: "say hi" } });
+      await opened;
+      expect(prompts[0]).toMatchObject({ providerID: "minimax", modelID: "MiniMax-M2.7" });
+      stream.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({
+        type: "session.error",
+        properties: {
+          sessionID: session.ids().providerSessionId,
+          error: { name: "APIError", data: { message: "MiniMax connection failed." } },
+        },
+      })}\n\n`));
+      await secondPromptReady;
+      expect(prompts[1]).toMatchObject({
+        providerID: "openrouter",
+        modelID: "nvidia/nemotron-3.5-super-vl:free",
+      });
+      const sessionID = session.ids().providerSessionId;
+      stream.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({
+        type: "message.updated",
+        properties: { info: { id: "msg_fallback", role: "assistant", sessionID } },
+      })}\n\n`));
+      stream.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({
+        type: "message.part.updated",
+        properties: {
+          part: {
+            id: "prt_fallback",
+            messageID: "msg_fallback",
+            sessionID,
+            type: "text",
+            text: "Fallback reply.",
+            time: { start: 1, end: 2 },
+          },
+        },
+      })}\n\n`));
+      stream.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({
+        type: "session.idle",
+        properties: { sessionID },
+      })}\n\n`));
+      const observed = await events;
+      expect(observed.map((event) => event.eventType)).not.toContain("turn.failed");
+      expect(observed.some((event) => event.eventType === "turn.completed")).toBe(true);
+      expect(String(observed.find((event) => event.eventType === "provider.notice.recorded")?.payload.summary))
+        .toContain("retrying with openrouter/");
+    } finally {
+      await session.close({ reason: "test complete" });
+    }
+  });
+
   it("fails the running turn with the exit cause when OpenCode stops mid-turn", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-server-lost-"));
