@@ -1,6 +1,6 @@
 # Apepaperclip
 
-Self-hosted [Paperclip](https://github.com/paperclipai/paperclip) for a personal agent company. **No Paperclip Cloud bill.** You paste your own Gemini, MiniMax, or OpenRouter API key. The engine stays MIT-licensed Paperclip.
+Self-hosted [Paperclip](https://github.com/paperclipai/paperclip) for a personal agent company. **No Paperclip Cloud bill.** You paste your own Gemini, MiniMax, OpenCode, or OpenRouter API key. The engine stays MIT-licensed Paperclip.
 
 **Using the app?** Start with the **[user guide](docs/user-guide/README.md)** (what you can do, first run, keys, agents, tasks, phone).
 

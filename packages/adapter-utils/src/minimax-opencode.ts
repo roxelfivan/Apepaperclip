@@ -1,11 +1,10 @@
-import { openRouterAttributionHeaders } from "./openrouter-attribution.js";
-
 /** MiniMax general Chat Completions API for OpenCode (`minimax/<id>`). */
 
 export const DEFAULT_MINIMAX_BASE_URL = "https://api.minimax.io/v1";
 export const MINIMAX_GENERAL_API_MODELS = ["MiniMax-M3", "MiniMax-M3.1-Flash", "MiniMax-M2.7"] as const;
 export const MINIMAX_OPENCODE_PRIMARY_MODEL = "minimax/MiniMax-M2.7";
-export const OPENCODE_OPENROUTER_FALLBACK_MODEL = "openrouter/nvidia/nemotron-3.5-super-vl:free";
+/** OpenCode Zen (Console) model used when MiniMax fails and `OPENCODE_API_KEY` is set. */
+export const OPENCODE_ZEN_FALLBACK_MODEL = "opencode/big-pickle";
 
 const MINIMAX_PREFIX = "minimax/";
 
@@ -86,15 +85,20 @@ export function injectMiniMaxGeneralApiProvider(
 export function resolveOpenCodeMiniMaxFallback(input: {
   model: string;
   alreadyFellBack?: boolean;
-  openRouterApiKey?: string | null;
+  openCodeApiKey?: string | null;
   fallbackModel?: string | null;
 }): string | null {
   if (input.alreadyFellBack) return null;
   if (!isMiniMaxOpenCodeModel(input.model)) return null;
-  if (!input.openRouterApiKey?.trim()) return null;
-  const fallback = input.fallbackModel?.trim() || OPENCODE_OPENROUTER_FALLBACK_MODEL;
-  if (!fallback.toLowerCase().startsWith("openrouter/")) return null;
+  if (!input.openCodeApiKey?.trim()) return null;
+  const fallback = input.fallbackModel?.trim() || OPENCODE_ZEN_FALLBACK_MODEL;
+  if (!fallback.toLowerCase().startsWith("opencode/")) return null;
+  if (fallback.length <= "opencode/".length) return null;
   return fallback;
+}
+
+export function openCodeZenFallbackModelId(fallback = OPENCODE_ZEN_FALLBACK_MODEL): string {
+  return fallback.slice("opencode/".length);
 }
 
 /** Retry MiniMax on provider/connection errors; never on user cancel. */
@@ -104,8 +108,8 @@ export function isRetryableMiniMaxProviderFailure(message: string | null | undef
   return true;
 }
 
-/** Register OpenRouter Nemotron so a MiniMax OpenCode run can retry without a second config write. */
-export function injectOpenRouterFallbackProvider(
+/** Register OpenCode Zen so a MiniMax OpenCode run can retry with `OPENCODE_API_KEY`. */
+export function injectOpenCodeZenFallbackProvider(
   nextProvider: Record<string, unknown>,
   env: Record<string, string>,
   configuredModel: string,
@@ -114,41 +118,23 @@ export function injectOpenRouterFallbackProvider(
 ): Record<string, unknown> {
   const fallback = resolveOpenCodeMiniMaxFallback({
     model: configuredModel,
-    openRouterApiKey: env.OPENROUTER_API_KEY ?? process.env.OPENROUTER_API_KEY,
+    openCodeApiKey: env.OPENCODE_API_KEY ?? process.env.OPENCODE_API_KEY,
     fallbackModel,
   });
   if (!fallback) return nextProvider;
-  const modelId = fallback.slice("openrouter/".length);
-  const existing = isPlainObject(nextProvider.openrouter)
-    ? { ...(nextProvider.openrouter as Record<string, unknown>) }
+  const modelId = openCodeZenFallbackModelId(fallback);
+  const existing = isPlainObject(nextProvider.opencode)
+    ? { ...(nextProvider.opencode as Record<string, unknown>) }
     : {};
-  const existingOptions = isPlainObject(existing.options) ? { ...existing.options } : {};
   const existingModels = isPlainObject(existing.models) ? { ...existing.models } : {};
-  const existingHeaders = isPlainObject(existingOptions.headers)
-    ? (existingOptions.headers as Record<string, string>)
-    : {};
-  notes.push(`Registered OpenRouter fallback model ${fallback} for MiniMax OpenCode runs.`);
+  notes.push(`Registered OpenCode Zen fallback model ${fallback} for MiniMax OpenCode runs.`);
   return {
     ...nextProvider,
-    openrouter: {
+    opencode: {
       ...existing,
-      options: {
-        ...existingOptions,
-        headers: openRouterAttributionHeaders(existingHeaders),
-      },
       models: {
         ...existingModels,
-        ...(isPlainObject(existingModels[modelId])
-          ? {}
-          : {
-              [modelId]: {
-                name: modelId,
-                variants: {
-                  "paperclip-default": {},
-                  "paperclip-no-reasoning": { reasoning: { enabled: false } },
-                },
-              },
-            }),
+        ...(isPlainObject(existingModels[modelId]) ? {} : { [modelId]: { name: modelId } }),
       },
     },
   };

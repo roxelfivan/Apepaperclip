@@ -15,7 +15,7 @@ Goal: open Apepaperclip, claim the instance, save a key, hire one agent, assign 
 You need:
 
 - A running instance (local `pnpm dev` at `http://localhost:3100`, or Docker on the Pi — see [Phone and Orange Pi](mobile.md) and [ORANGE_PI.md](../ORANGE_PI.md)).
-- At least one key: Gemini, MiniMax, or OpenRouter.
+- At least one key: Gemini, MiniMax, OpenCode, or OpenRouter.
 
 If nothing is running yet, on a cloned repo:
 
@@ -43,19 +43,19 @@ If you already have an account, sign in.
 If no BYOK secret exists yet, the app sends you to **Settings → API keys**.
 
 1. Open **Settings**.
-2. Pick **Gemini**, **MiniMax**, or **OpenRouter**.
+2. Pick **Gemini**, **MiniMax**, **OpenCode**, or **OpenRouter**.
 3. Paste the key. Optional: endpoint and default model.
 4. Save.
 
 Keys are **instance secrets**. They are not stored only in the browser and they are not sent to paperclip.ing. Details: [API keys](api-keys.md).
 
-You can also put keys in repo-root `.env` (`GEMINI_API_KEY`, `MINIMAX_API_KEY`, `OPENROUTER_API_KEY`) and restart compose.
+You can also put keys in repo-root `.env` (`GEMINI_API_KEY`, `MINIMAX_API_KEY`, `OPENCODE_API_KEY`, `OPENROUTER_API_KEY`) and restart compose.
 
 ## 4. Hire an agent
 
 Open **Agents** → hire / create. Give it a name and role (for example CEO).
 
-Hire **defaults** to **OpenCode** with **`minimax/MiniMax-M2.7`**. That uses **`MINIMAX_API_KEY` first**. OpenCode is the harness, not a second model. If MiniMax fails and you also saved **`OPENROUTER_API_KEY`**, the same agent retries OpenRouter Nemotron.
+Hire **defaults** to **OpenCode** with **`minimax/MiniMax-M2.7`**. That uses **`MINIMAX_API_KEY` first**. OpenCode is the harness, not a second model. If MiniMax fails and you also saved **`OPENCODE_API_KEY`**, the same agent retries OpenCode Zen **`opencode/big-pickle`**.
 
 You can still pick Codex, Claude, Gemini, or another adapter. Match the model to the key you saved.
 

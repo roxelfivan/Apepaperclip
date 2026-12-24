@@ -1,6 +1,6 @@
 import {
   injectMiniMaxGeneralApiProvider,
-  injectOpenRouterFallbackProvider,
+  injectOpenCodeZenFallbackProvider,
 } from "@paperclipai/adapter-utils/minimax-opencode";
 import { readProviderSetting } from "@paperclipai/adapter-utils/provider-setting";
 import { isOpenRouterUrl, openRouterAttributionHeaders } from "@paperclipai/adapter-utils/openrouter-attribution";
@@ -204,7 +204,7 @@ export async function prepareOpenCodeRuntimeConfig(input: {
   // user config or PAPERCLIP_OPENCODE_PROVIDERS.
   const configuredModel = parseConfiguredModelRef(input.config.model);
   nextProvider = injectMiniMaxGeneralApiProvider(nextProvider, aliasedEnv, configuredModel, notes);
-  nextProvider = injectOpenRouterFallbackProvider(
+  nextProvider = injectOpenCodeZenFallbackProvider(
     nextProvider,
     aliasedEnv,
     typeof input.config.model === "string" ? input.config.model : "",

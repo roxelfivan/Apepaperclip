@@ -12,7 +12,7 @@ import { BYOK_SETTINGS_PATH, hasAnyByokSecret } from "@/lib/byok-providers";
  * experiment is on). Renders nothing until the flag is known, so the user is
  * never sent to one home and then bounced to the other.
  *
- * First run without a Gemini, MiniMax, or OpenRouter key lands on Settings.
+ * First run without a Gemini, MiniMax, OpenCode, or OpenRouter key lands on Settings.
  *
  * `to` is company-relative; the router's `Navigate` applies the prefix.
  */

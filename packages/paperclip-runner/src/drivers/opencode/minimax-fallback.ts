@@ -1,6 +1,6 @@
-/** MiniMax OpenCode primary + OpenRouter Nemotron retry (mirrors adapter-utils). */
+/** MiniMax OpenCode primary + OpenCode Zen retry (mirrors adapter-utils). */
 
-export const OPENCODE_OPENROUTER_FALLBACK_MODEL = "openrouter/nvidia/nemotron-3.5-super-vl:free";
+export const OPENCODE_ZEN_FALLBACK_MODEL = "opencode/big-pickle";
 
 const MINIMAX_PREFIX = "minimax/";
 
@@ -16,14 +16,15 @@ export function isMiniMaxOpenCodeModel(model: string): boolean {
 export function resolveOpenCodeMiniMaxFallback(input: {
   model: string;
   alreadyFellBack?: boolean;
-  openRouterApiKey?: string | null;
+  openCodeApiKey?: string | null;
   fallbackModel?: string | null;
 }): string | null {
   if (input.alreadyFellBack) return null;
   if (!isMiniMaxOpenCodeModel(input.model)) return null;
-  if (!input.openRouterApiKey?.trim()) return null;
-  const fallback = input.fallbackModel?.trim() || OPENCODE_OPENROUTER_FALLBACK_MODEL;
-  if (!fallback.toLowerCase().startsWith("openrouter/")) return null;
+  if (!input.openCodeApiKey?.trim()) return null;
+  const fallback = input.fallbackModel?.trim() || OPENCODE_ZEN_FALLBACK_MODEL;
+  if (!fallback.toLowerCase().startsWith("opencode/")) return null;
+  if (fallback.length <= "opencode/".length) return null;
   return fallback;
 }
 
@@ -33,6 +34,6 @@ export function isRetryableMiniMaxProviderFailure(message: string | null | undef
   return true;
 }
 
-export function openRouterFallbackModelId(fallback = OPENCODE_OPENROUTER_FALLBACK_MODEL): string {
-  return fallback.slice("openrouter/".length);
+export function openCodeZenFallbackModelId(fallback = OPENCODE_ZEN_FALLBACK_MODEL): string {
+  return fallback.slice("opencode/".length);
 }

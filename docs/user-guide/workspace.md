@@ -35,7 +35,7 @@ Full page: [Chat](chat.md).
 
 ## Settings
 
-Company and instance settings. For this fork, the page that matters first is **API keys** (Gemini, MiniMax, OpenRouter).
+Company and instance settings. For this fork, the page that matters first is **API keys** (Gemini, MiniMax, OpenCode, OpenRouter).
 
 Full page: [API keys](api-keys.md).
 

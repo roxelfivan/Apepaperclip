@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   injectMiniMaxGeneralApiProvider,
-  injectOpenRouterFallbackProvider,
+  injectOpenCodeZenFallbackProvider,
   isMiniMaxOpenCodeModel,
   isRetryableMiniMaxProviderFailure,
   MINIMAX_OPENCODE_PRIMARY_MODEL,
-  OPENCODE_OPENROUTER_FALLBACK_MODEL,
+  OPENCODE_ZEN_FALLBACK_MODEL,
   resolveOpenCodeMiniMaxFallback,
 } from "./minimax-opencode.js";
 
@@ -13,22 +13,22 @@ describe("minimax OpenCode helpers", () => {
   it("treats MiniMax-M2.7 as a MiniMax OpenCode model", () => {
     expect(isMiniMaxOpenCodeModel("MiniMax-M2.7")).toBe(true);
     expect(isMiniMaxOpenCodeModel(MINIMAX_OPENCODE_PRIMARY_MODEL)).toBe(true);
-    expect(isMiniMaxOpenCodeModel(OPENCODE_OPENROUTER_FALLBACK_MODEL)).toBe(false);
+    expect(isMiniMaxOpenCodeModel(OPENCODE_ZEN_FALLBACK_MODEL)).toBe(false);
   });
 
-  it("falls back to OpenRouter Nemotron when MiniMax fails and an OpenRouter key exists", () => {
+  it("falls back to OpenCode Zen when MiniMax fails and an OpenCode key exists", () => {
     expect(resolveOpenCodeMiniMaxFallback({
       model: MINIMAX_OPENCODE_PRIMARY_MODEL,
-      openRouterApiKey: "or-key",
-    })).toBe(OPENCODE_OPENROUTER_FALLBACK_MODEL);
+      openCodeApiKey: "oc-key",
+    })).toBe(OPENCODE_ZEN_FALLBACK_MODEL);
     expect(resolveOpenCodeMiniMaxFallback({
       model: MINIMAX_OPENCODE_PRIMARY_MODEL,
-      openRouterApiKey: "or-key",
+      openCodeApiKey: "oc-key",
       alreadyFellBack: true,
     })).toBeNull();
     expect(resolveOpenCodeMiniMaxFallback({
       model: MINIMAX_OPENCODE_PRIMARY_MODEL,
-      openRouterApiKey: "",
+      openCodeApiKey: "",
     })).toBeNull();
   });
 
@@ -52,20 +52,18 @@ describe("minimax OpenCode helpers", () => {
     expect(notes.some((note) => note.includes("MiniMax general API"))).toBe(true);
   });
 
-  it("registers OpenRouter Nemotron when MiniMax is primary and an OpenRouter key exists", () => {
+  it("registers OpenCode Zen Big Pickle when MiniMax is primary and an OpenCode key exists", () => {
     const notes: string[] = [];
-    const next = injectOpenRouterFallbackProvider(
+    const next = injectOpenCodeZenFallbackProvider(
       {},
-      { OPENROUTER_API_KEY: "or-key" },
+      { OPENCODE_API_KEY: "oc-key" },
       MINIMAX_OPENCODE_PRIMARY_MODEL,
       notes,
     );
-    const openrouter = next.openrouter as {
+    const opencode = next.opencode as {
       models: Record<string, { name: string }>;
     };
-    expect(openrouter.models["nvidia/nemotron-3.5-super-vl:free"]?.name).toBe(
-      "nvidia/nemotron-3.5-super-vl:free",
-    );
-    expect(notes.some((note) => note.includes("OpenRouter fallback"))).toBe(true);
+    expect(opencode.models["big-pickle"]?.name).toBe("big-pickle");
+    expect(notes.some((note) => note.includes("OpenCode Zen fallback"))).toBe(true);
   });
 });
