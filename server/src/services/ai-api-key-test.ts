@@ -239,6 +239,7 @@ async function verifyKey(
     boundless: `${boundlessApiOrigin(options.region)}/v1/models`,
     xai: "https://api.x.ai/v1/models",
     google: "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+    minimax: "https://api.minimax.io/v1/models",
   };
   let response: Response;
   try {

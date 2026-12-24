@@ -1298,6 +1298,13 @@
       ]
     },
     {
+      "slug": "minimax",
+      "provider": "MiniMax",
+      "catalogVisible": true,
+      "localAsset": "/brands/apps/minimax.svg",
+      "darkAsset": "/brands/apps/minimax-dark.svg"
+    },
+    {
       "slug": "mintlify",
       "provider": "Mintlify",
       "catalogVisible": true,

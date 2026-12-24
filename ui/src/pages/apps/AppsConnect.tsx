@@ -42,7 +42,7 @@ export function AppsConnect({ byoOnly = false, credentialSource = "paperclip_vau
   const requestedDefinition = getConnectableAppDefinition(source ?? "");
   const connectorAvailability = useConnectorAvailability();
   const pluginProviderRequested = Boolean(source?.startsWith("ai-provider-"));
-  const aiReconnectRequested = Boolean(reconnectId && (preset || pluginProviderRequested || ["openai", "anthropic", "xai", "antigravity"].includes(source ?? "")));
+  const aiReconnectRequested = Boolean(reconnectId && (preset || pluginProviderRequested || ["openai", "anthropic", "xai", "antigravity", "minimax"].includes(source ?? "")));
   const aiAccounts = useQuery(
     aiConnectionsQueryOptions(selectedCompanyId, {
       enabled: aiReconnectRequested || pluginProviderRequested,

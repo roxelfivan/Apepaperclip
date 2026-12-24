@@ -25,13 +25,13 @@ describe("provider routing", () => {
     expect(projected.env).not.toHaveProperty("OPENCODE_CONFIG_CONTENT");
     expect(isAiConnectionCompatible({ provider: "openai", method: "api_key", routing: aiProviderRoutingSchema.parse({ kind: "gateway", protocol: "chat", baseUrl: "https://gateway.example/v1" }) }, "pi_local", "custom/model")).toBe(false);
   });
-  it.each(["openai", "anthropic", "google", "openrouter"] as const)("accepts Pi %s API keys only for matching models", provider => {
+  it.each(["openai", "anthropic", "google", "openrouter", "minimax"] as const)("accepts Pi %s API keys only for matching models", provider => {
     expect(isAiConnectionCompatible({ provider, method: "api_key" }, "paperclip_runner", `${provider}/model`, "acpx", "pi")).toBe(true);
     expect(isAiConnectionCompatible({ provider, method: "subscription" }, "pi_local", `${provider}/model`)).toBe(false);
     expect(isAiConnectionCompatible({ provider, method: "subscription", mode: "responsible_user" }, "pi_local", `${provider}/model`)).toBe(true);
     expect(isAiConnectionCompatible({ provider, method: "api_key" }, "pi_local", "different/model")).toBe(false);
   });
-  it.each(["openai", "anthropic", "google", "xai", "openrouter"] as const)("accepts OpenCode %s API keys only for matching models and rejects subscriptions", provider => {
+  it.each(["openai", "anthropic", "google", "xai", "openrouter", "minimax"] as const)("accepts OpenCode %s API keys only for matching models and rejects subscriptions", provider => {
     expect(isAiConnectionCompatible({ provider, method: "api_key" }, "opencode_local", `${provider}/model`)).toBe(true);
     expect(isAiConnectionCompatible({ provider, method: "api_key" }, "paperclip_runner", `${provider}/model`, "opencode")).toBe(true);
     expect(isAiConnectionCompatible({ provider, method: "subscription" }, "opencode_local", `${provider}/model`)).toBe(false);
@@ -52,6 +52,22 @@ describe("provider routing", () => {
         baseUrl,
       }).success,
     ).toBe(false);
+  });
+  it("accepts MiniMax Token plan API keys and rejects MiniMax subscription sign-in", () => {
+    const input = {
+      provider: "minimax",
+      method: "api_key",
+      name: "MiniMax Token plan",
+      ownership: "personal",
+      apiKey: "sk-minimax-fixture",
+    };
+    expect(createAiConnectionSchema.safeParse(input).success).toBe(true);
+    expect(createAiConnectionSchema.safeParse({
+      ...input,
+      method: "subscription",
+      loginSessionId: "session",
+      apiKey: undefined,
+    }).success).toBe(false);
   });
   it("requires exactly the selected credential and disallows routed subscriptions", () => {
     const input = {

@@ -101,6 +101,7 @@ describe("managed AI connections", () => {
     { provider: "openai", envKey: "OPENAI_API_KEY", routed: false },
     { provider: "anthropic", envKey: "ANTHROPIC_API_KEY", routed: false },
     { provider: "google", envKey: "GEMINI_API_KEY", routed: false },
+    { provider: "minimax", envKey: "MINIMAX_API_KEY", routed: false },
   ] as const)("prepares native Pi with isolated $provider credentials (routing=$routed)", async ({ provider, envKey, routed }) => {
     const owner = `pi-managed-${provider}-${routed}`;
     await db.insert(companyMemberships).values({ companyId, principalId: owner, principalType: "user", status: "active", membershipRole: "member" });
@@ -116,7 +117,7 @@ describe("managed AI connections", () => {
     const runtime = await prepareManagedAiRuntime(db, piInput);
     try {
       expect(runtime.config).toMatchObject({ provider: "acpx", acpxAgent: "pi", model: piInput.config.model, env: { OPENCODE_CONFIG_CONTENT: "", PAPERCLIP_PI_PROVIDERS: "" } });
-      for (const key of ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "CODEX_API_KEY"]) expect(runtime.config.env[key]).toBe(key === envKey ? token : "");
+      for (const key of ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "CODEX_API_KEY", "MINIMAX_API_KEY"]) expect(runtime.config.env[key]).toBe(key === envKey ? token : "");
       expect(runtime.attribution).toMatchObject({ connectionId: account.connectionId, grantId: account.grantId, provider });
     } finally { await runtime.cleanup(); }
     await expect(prepareManagedAiRuntime(db, { ...piInput, config: { ...piInput.config, env: { PAPERCLIP_PI_PROVIDERS: "{}" } } })).rejects.toThrow("routing is incompatible");

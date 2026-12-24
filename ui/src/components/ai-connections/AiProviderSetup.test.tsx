@@ -143,6 +143,74 @@ it("renders plugin provider logoUrl and darkLogoUrl via AppLogo when provided an
   }));
 });
 
+it("offers MiniMax Token plan on the connect-account provider list", async () => {
+  listAiConnectionsMock.mockResolvedValue({
+    currentUserId: "user-1",
+    canManageConnections: true,
+    connections: [],
+    pluginProviders: [],
+  });
+  createAiConnectionMock.mockResolvedValue({
+    connectionId: "11111111-1111-4111-8111-111111111111",
+    grantId: "22222222-2222-4222-8222-222222222222",
+  });
+
+  const onComplete = vi.fn();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  flushSync(() => {
+    root.render(
+      <QueryClientProvider client={client}>
+        <AiProviderSetup
+          companyId="company-1"
+          onCancel={vi.fn()}
+          onComplete={onComplete}
+        />
+      </QueryClientProvider>,
+    );
+  });
+
+  await vi.waitFor(() => {
+    expect(container.textContent).toContain("MiniMax");
+    expect(container.textContent).toContain("Token plan or API key");
+  });
+
+  const tile = [...container.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
+    button.textContent?.includes("MiniMax"),
+  );
+  expect(tile).toBeDefined();
+  flushSync(() => {
+    tile!.click();
+  });
+
+  await vi.waitFor(() => {
+    expect(container.querySelector('input[aria-label="API key"]')).not.toBeNull();
+  });
+  expect(container.textContent).toMatch(/Token plan/);
+
+  const apiKeyInput = container.querySelector<HTMLInputElement>('input[aria-label="API key"]')!;
+  const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  flushSync(() => {
+    valueSetter.call(apiKeyInput, "sk-minimax-fixture");
+    apiKeyInput.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  flushSync(() => {
+    [...container.querySelectorAll("button")].find((button) => button.textContent === "Connect")?.click();
+  });
+
+  await vi.waitFor(() => {
+    expect(createAiConnectionMock).toHaveBeenCalledTimes(1);
+  });
+  expect(createAiConnectionMock).toHaveBeenCalledWith("company-1", expect.objectContaining({
+    provider: "minimax",
+    method: "api_key",
+    apiKey: "sk-minimax-fixture",
+  }));
+  expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({
+    provider: "minimax",
+    method: "api_key",
+  }));
+});
+
 it("hides managed-harness plugins with hideFromPlugins from manual provider setup", async () => {
   listAiConnectionsMock.mockResolvedValue({
     currentUserId: "user-1",

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "slug": "minimax",
+  "name": "MiniMax",
+  "description": "Connect MiniMax Token plan accounts for your agents.",
+  "categories": [
+    "ai"
+  ],
+  "branding": {
+    "logoUrl": "/brands/apps/minimax.svg",
+    "darkLogoUrl": "/brands/apps/minimax-dark.svg"
+  },
+  "urlPatterns": [
+    "https://api.minimax.io/*"
+  ],
+  "methods": [
+    {
+      "key": "ai-api_key",
+      "label": "MiniMax Token plan",
+      "purpose": "ai",
+      "transport": "runtime_auth",
+      "auth": "api_key",
+      "ai": {
+        "provider": "minimax",
+        "method": "api_key"
+      },
+      "grantKinds": [
+        "user",
+        "organization"
+      ],
+      "ownershipModes": [
+        "customer"
+      ],
+      "whenToUse": "Authenticate an agent with this account.",
+      "guidanceMd": "Paste a MiniMax Token plan (pay-as-you-go) API key. OpenCode reads it as MINIMAX_API_KEY.",
+      "riskTier": "S3",
+      "credentialFields": [
+        {
+          "key": "apiKey",
+          "label": "API key",
+          "type": "password",
+          "required": true,
+          "placeholder": "Enter API key",
+          "secret": true
+        }
+      ],
+      "keyPlacement": {
+        "location": "env",
+        "name": "MINIMAX_API_KEY"
+      }
+    }
+  ],
+  "tags": [
+    "model-provider"
+  ]
+}

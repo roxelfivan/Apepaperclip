@@ -25,6 +25,7 @@ export const AI_PROVIDERS: Record<
     subscriptionName: "Grok subscription",
     logo: "/brands/adapters/grok.svg",
   },
+  minimax: { name: "MiniMax", logo: "/brands/apps/minimax.svg" },
 };
 
 export function aiConnectionProviderName(
@@ -66,14 +67,16 @@ export function defaultAiConnectionName(ownerName: string | undefined, provider:
   const prefix = owner && owner !== "You" ? `${owner}'s` : "My";
   const providerName = method === "subscription"
     ? AI_PROVIDERS[provider].subscriptionName ?? AI_PROVIDERS[provider].name
-    : `${AI_PROVIDERS[provider].name} API`;
+    : provider === "minimax" ? "MiniMax Token plan" : `${AI_PROVIDERS[provider].name} API`;
   return `${prefix} ${providerName} account`;
 }
 
 export function aiMethodLabel(provider: AiProvider, method: AiAuthMethod) {
   return method === "subscription"
     ? (AI_PROVIDERS[provider].subscriptionName ?? "Subscription unavailable")
-    : provider === "github" ? "Personal access token" : "API key";
+    : provider === "github" ? "Personal access token"
+      : provider === "minimax" ? "Token plan"
+      : "API key";
 }
 
 export function aiConnectionDisplayLabel(connection: AiConnectionSummary) {

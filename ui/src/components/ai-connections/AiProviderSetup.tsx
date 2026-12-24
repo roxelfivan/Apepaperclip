@@ -143,6 +143,11 @@ function AiProviderSaveFeedback({
 
 const providers = [
   {
+    id: "minimax",
+    name: "MiniMax",
+    description: "Token plan or API key",
+  },
+  {
     id: "openai",
     name: "OpenAI",
     description: "ChatGPT subscription or API key",

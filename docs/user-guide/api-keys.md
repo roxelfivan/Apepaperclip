@@ -34,12 +34,13 @@ UI-saved secrets and env vars both count as “a key exists.” First-run redire
 - Save it under Gemini in Settings, or set `GEMINI_API_KEY`.
 - When you hire an agent, pick a Gemini model that key can call.
 
-Gemini can also appear as a first-class AI connection in Paperclip’s connection list. MiniMax is env/secret oriented in this fork.
+Gemini can also appear as a first-class AI connection in Paperclip’s connection list.
 
 ## MiniMax
 
-- Get a key from MiniMax.
-- Save it under MiniMax in Settings, or set `MINIMAX_API_KEY`.
+- Get a **Token plan** (pay-as-you-go) API key from MiniMax.
+- On an agent’s **Connect account** page, choose **MiniMax** → **Token plan or API key**, then paste the key. That stores `MINIMAX_API_KEY` on the connection.
+- You can also save it under MiniMax in Settings, or set `MINIMAX_API_KEY` in env.
 - Optional endpoint if you do not use the default (`https://api.minimax.io/v1`).
 - Chat model picker: paste a **general API** model ID such as `MiniMax-M2.7` (OpenCode stores it as `minimax/MiniMax-M2.7`). You are not limited to the OpenRouter catalog.
 - Hire defaults to OpenCode with **`minimax/MiniMax-M2.7`**. OpenCode calls MiniMax first. If that run fails and `OPENCODE_API_KEY` is present, it retries **`opencode/big-pickle`** on the same agent (OpenCode Zen). Do not put MiniMax on Codex or a Custom gateway.

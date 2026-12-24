@@ -248,6 +248,13 @@ export function defaultMigrationTargetForProvider(
         model: "gpt-5.6-luna",
       };
       break;
+    case "minimax":
+      base = {
+        adapterType: "paperclip_runner",
+        runnerProvider: "opencode",
+        model: "minimax/MiniMax-M2.7",
+      };
+      break;
   }
 
   const merged: CloudTrialMigrationTarget = {
