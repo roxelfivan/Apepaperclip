@@ -49,6 +49,32 @@ export function isAiConnectionCompatibleForSelection(
   return isAiConnectionCompatible(connection, adapterType, model || `${connection.provider}/`);
 }
 
+const OPENCODE_FAMILY_HARNESSES = ["opencode_local", "pi_local"] as const;
+
+/**
+ * Use the current harness when it can run this account. Otherwise pick OpenCode
+ * (then Pi). MiniMax Token plan is OpenCode/Pi only — never Codex Custom gateway.
+ * Probe with metadata, not a shared binding: bindings skip provider adapters.
+ */
+export function preferredHarnessForAiConnection(
+  connection: Pick<AiConnectionMetadata, "provider" | "method"> & {
+    routing?: AiConnectionMetadata["routing"];
+  },
+  currentHarness: string,
+): string {
+  const requirement: AiConnectionMetadata = {
+    provider: connection.provider,
+    method: connection.method,
+    ...(connection.routing ? { routing: connection.routing } : {}),
+  };
+  const probeModel = `${connection.provider}/`;
+  if (isAiConnectionCompatible(requirement, currentHarness, probeModel)) return currentHarness;
+  for (const harness of OPENCODE_FAMILY_HARNESSES) {
+    if (isAiConnectionCompatible(requirement, harness, probeModel)) return harness;
+  }
+  return currentHarness;
+}
+
 export interface AiConnectionRequirement {
   companyId: string;
   provider: AiProvider;

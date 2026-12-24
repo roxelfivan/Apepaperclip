@@ -20,7 +20,7 @@ import {
   managedAiHarnessBinding,
   type ManagedAiHarnessOption,
 } from "./ai-connections/managed-harness";
-import { isAiConnectionCompatibleForSelection, personalAiDefault } from "./ai-connections/model";
+import { isAiConnectionCompatibleForSelection, personalAiDefault, preferredHarnessForAiConnection } from "./ai-connections/model";
 import { aiConnectionsQueryOptions } from "@/lib/ai-connections-query";
 import { aiConnectionBindingSchema, aiRuntimeConnectionBindingSchema, isAiConnectionCompatible, parseManagedAiHarnessChoiceId, type AiConnectionList } from "@paperclipai/shared";
 import { AppLogo } from "@/pages/apps/AppLogo";
@@ -2512,8 +2512,43 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
             routerAdapterType={adapterType} value={aiRuntimeConnectionBindingSchema.safeParse(currentAiConnection).data}
             model={String(eff("adapterConfig", "model", config.model) ?? "")} environmentId={currentDefaultEnvironmentId || undefined} legacy
             onChange={binding => {
-              mark("runtime", "runtimeConfig", { ...(runtimeOverlay ?? runtimeConfig), aiConnection: binding });
               const accounts = aiAccounts.data ?? queryClient.getQueryData<AiConnectionList>(queryKeys.aiConnections.all(selectedCompanyId));
+              const account = binding.mode === "responsible_user"
+                ? personalAiDefault(accounts?.connections ?? [], { companyId: selectedCompanyId, provider: binding.provider }, accounts?.currentUserId ?? "")
+                : accounts?.connections.find(c => c.id === binding.connectionId && c.grantId === binding.grantId);
+              const nextHarness = preferredHarnessForAiConnection(account ?? binding, selectedHarness);
+              if (nextHarness !== selectedHarness) {
+                pendingConnectionModelSyncRef.current = null;
+                const provider = (account ?? binding).provider;
+                const candidateModel =
+                  nextHarness === "opencode_local" && provider === "minimax"
+                    ? DEFAULT_OPENCODE_LOCAL_MODEL
+                    : currentModelId.startsWith(`${provider}/`)
+                      ? currentModelId
+                      : "";
+                setOverlay((prev) => ({
+                  ...prev,
+                  adapterType: nextHarness,
+                  runner: ["codex_local", "claude_local", "opencode_local", "pi_local"].includes(nextHarness) ? "auto" : undefined,
+                  adapterConfig: {
+                    model: candidateModel,
+                    effort: "",
+                    modelReasoningEffort: "",
+                    reasoningEffort: "",
+                    variant: "",
+                    mode: "",
+                  },
+                  runtime: {
+                    ...prev.runtime,
+                    runtimeConfig: {
+                      ...((prev.runtime.runtimeConfig as Record<string, unknown> | undefined) ?? runtimeConfig),
+                      aiConnection: binding,
+                    },
+                  },
+                }));
+                return;
+              }
+              mark("runtime", "runtimeConfig", { ...(runtimeOverlay ?? runtimeConfig), aiConnection: binding });
               const resolution = resolveModelForAiConnectionChange({
                 binding,
                 harness: selectedHarness,
