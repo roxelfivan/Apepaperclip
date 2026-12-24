@@ -63,7 +63,25 @@ it.each(["anthropic", "openai", "google", "openrouter"] as const)("offers %s API
   expect(options.some(option => option.textContent?.includes("Supported API account"))).toBe(true);
 });
 
-it.each(["anthropic", "openai", "google", "xai", "openrouter"] as const)("offers %s API accounts for OpenCode before a model is chosen", async provider => {
+it("warns when a MiniMax Token plan is bound to Codex instead of OpenCode", async () => {
+  const connections = [{
+    id: "minimax", grantId: "grant", companyId: "company", provider: "minimax" as const, method: "api_key" as const,
+    name: "MiniMax Token plan", ownership: "shared" as const, status: "connected" as const,
+  }];
+  flushSync(() => root.render(<AiConnectionSelect requirement={{ companyId: "company", provider: "minimax" }}
+    connections={connections} currentUserId="user" agentId="agent" agentName="Nova" adapterType="codex_local"
+    value={{ mode: "shared", provider: "minimax", method: "api_key", connectionId: "minimax", grantId: "grant" }}
+    onChange={vi.fn()} onConnect={vi.fn()} />));
+  expect(container.textContent).toContain("This connection does not support the selected harness.");
+  const options = await openConnections({
+    adapterType: "opencode_local",
+    requirement: { companyId: "company", provider: "minimax" },
+    connections,
+  });
+  expect(options.some(option => option.textContent?.includes("MiniMax Token plan"))).toBe(true);
+});
+
+it.each(["anthropic", "openai", "google", "xai", "openrouter", "minimax"] as const)("offers %s API accounts for OpenCode before a model is chosen", async provider => {
   const options = await openConnections({ adapterType: "opencode_local", connections: [{
     id: "key", grantId: "grant", companyId: "company", provider, method: "api_key",
     name: "Supported OpenCode API account", ownership: "shared", status: "connected",

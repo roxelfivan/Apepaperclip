@@ -5,6 +5,7 @@ import {
   bindingProblem,
   matchesAiRequirement,
   personalAiDefault,
+  preferredHarnessForAiConnection,
   type AiConnectionSummary,
   type AiConnectionRequirement,
   type AiConnectionBinding,
@@ -158,5 +159,34 @@ describe("default AI account names", () => {
     expect(defaultAiConnectionName("Dotta", "openai", "subscription")).toBe("Dotta's ChatGPT subscription account");
     expect(defaultAiConnectionName("You", "openai", "api_key")).toBe("My OpenAI API account");
     expect(defaultAiConnectionName(undefined, "openrouter", "api_key")).toBe("My OpenRouter API account");
+    expect(defaultAiConnectionName(undefined, "minimax", "api_key")).toBe("My MiniMax Token plan account");
+  });
+});
+
+describe("preferredHarnessForAiConnection", () => {
+  const minimax = { provider: "minimax" as const, method: "api_key" as const };
+
+  it("keeps OpenCode and Pi for MiniMax Token plan and moves Codex off Custom gateway", () => {
+    expect(preferredHarnessForAiConnection(minimax, "opencode_local")).toBe("opencode_local");
+    expect(preferredHarnessForAiConnection(minimax, "pi_local")).toBe("pi_local");
+    expect(preferredHarnessForAiConnection(minimax, "codex_local")).toBe("opencode_local");
+    expect(preferredHarnessForAiConnection(minimax, "claude_local")).toBe("opencode_local");
+  });
+
+  it("does not move an OpenAI Codex account onto OpenCode", () => {
+    expect(
+      preferredHarnessForAiConnection({ provider: "openai", method: "api_key" }, "codex_local"),
+    ).toBe("codex_local");
+  });
+
+  it("ignores shared-binding identity shortcuts that would mark MiniMax compatible with Codex", () => {
+    const sharedMiniMax = {
+      provider: "minimax" as const,
+      method: "api_key" as const,
+      mode: "shared" as const,
+      connectionId: "10000000-0000-4000-8000-000000000001",
+      grantId: "20000000-0000-4000-8000-000000000001",
+    };
+    expect(preferredHarnessForAiConnection(sharedMiniMax, "codex_local")).toBe("opencode_local");
   });
 });

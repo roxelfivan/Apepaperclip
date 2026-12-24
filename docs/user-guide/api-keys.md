@@ -39,7 +39,7 @@ Gemini can also appear as a first-class AI connection in Paperclip’s connectio
 ## MiniMax
 
 - Get a **Token plan** (pay-as-you-go) API key from MiniMax.
-- On an agent’s **Connect account** page, choose **MiniMax** → **Token plan or API key**, then paste the key. That stores `MINIMAX_API_KEY` on the connection.
+- On an agent’s **Connect account** page, choose **MiniMax** → **Token plan or API key**, then paste the key. That stores `MINIMAX_API_KEY` on the connection. If the agent still uses Codex, Connect account switches it to **OpenCode** with **`minimax/MiniMax-M2.7`**. MiniMax does not run on Codex or Custom gateway.
 - You can also save it under MiniMax in Settings, or set `MINIMAX_API_KEY` in env.
 - Optional endpoint if you do not use the default (`https://api.minimax.io/v1`).
 - Chat model picker: paste a **general API** model ID such as `MiniMax-M2.7` (OpenCode stores it as `minimax/MiniMax-M2.7`). You are not limited to the OpenRouter catalog.
